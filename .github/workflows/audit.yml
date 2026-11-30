@@ -1,0 +1,45 @@
+name: audit
+
+# The course is in maintenance (BUILD.md), so nobody would otherwise notice a
+# security advisory for the site's dependencies. Once a week this checks the
+# lockfile against the advisory database and fails on a high or critical one;
+# GitHub then emails the maintainer. The fix is a deliberate pin bump in
+# site/package.json and the lockfile, not an automatic pull request
+# (Dependabot does not fit: no pull requests here, and the host contract pins
+# every dependency).
+#
+# Every dependency is checked, not only --prod: the site lists all of them as
+# devDependencies because adapter-node bundles them into the server, so --prod
+# would check nothing.
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # No version input: it reads packageManager (pnpm@12.18.0).
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: site/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.node-version
+
+      - name: Audit the site's dependencies
+        run: pnpm audit --audit-level high

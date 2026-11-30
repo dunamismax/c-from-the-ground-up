@@ -88,8 +88,8 @@ check-format:
 
 # Static analysis. clang-tidy's checks and the reasons some are off are in
 # .clang-tidy; CI pins clang-tidy 23. GCC's analyzer needs real GCC (on macOS
-# `gcc` is Clang), so it is not part of verify; CI runs it without failing
-# the build while it proves itself (BUILD.md).
+# `gcc` is Clang), so it is not part of verify; CI's analyze job runs it with
+# GCC 14 and fails on any finding (blocking since 2026-11-20).
 CLANG_TIDY ?= clang-tidy
 LESSON_C_SOURCES = find ./Part* ./exercises -type f -name '*.c' -print0
 tidy:

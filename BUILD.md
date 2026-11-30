@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4 is done, R5-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R5](#r5-checks-and-ci) (checks and CI), then R6 and R7. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4 and R5 are done, R6 and R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R6](#r6-documentation) (documentation), then R7. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
 | **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
 | **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, and R4 (lesson corrections): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections) and R5 (checks and CI): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -47,7 +47,7 @@ as a record; it is not planned.
 | [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done in code; not deployed |
 | [R3. Site interface corrections](#r3-site-interface-corrections) | Done in code; not deployed |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Done |
-| [R5. Checks and CI](#r5-checks-and-ci) | Not started |
+| [R5. Checks and CI](#r5-checks-and-ci) | Done |
 | [R6. Documentation](#r6-documentation) | Not started |
 | [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Not started |
 | [W0. Inputs from the maintainer](#w0-inputs-from-the-maintainer-agents-ask-do-not-block-on-these) | Done, except the optional OAuth app |
@@ -639,10 +639,11 @@ book with the next push.
 
 #### R5. Checks and CI
 
-**Status:** not started. None of these weakens a check; several close a gap
-where a check could pass without having run.
+**Status:** done 2026-11-30. `make verify GCC=gcc-16` passes and
+`actionlint` accepts the workflows; the new deploy trigger and the audit
+job run for the first time on GitHub after this push.
 
-- [ ] **R5.1 The sanitizer check can skip lesson 26 where nothing may be
+- [x] **R5.1 The sanitizer check can skip lesson 26 where nothing may be
       skipped.** Read: `run_socket_pair` (`scripts/sanitizer_check.sh:242-281`)
       treats a server that exits early as "port in use", never reads that
       run's log, and after five tries prints "Skipping lesson 26" and
@@ -651,7 +652,14 @@ where a check could pass without having run.
       server has exited, fail on status 86 or a report in its log, and end
       with `skip_or_fail`. Prove it on a scratch copy of the server with an
       overflow before `listen`.
-- [ ] **R5.2 Lesson 31's program is built and never run.** Read:
+      Done 2026-11-30: a server that exits early is now waited for and its
+      log read; a sanitizer report, status 86 or a signal fails, "Address
+      already in use" tries another port, "Operation not permitted" stops
+      trying, anything else fails, and giving up goes through
+      `skip_or_fail`. Proved with an out-of-bounds write put before
+      `listen` (then removed): the old script printed "Skipping lesson 26"
+      and passed, the new one fails with UBSan's report.
+- [x] **R5.2 Lesson 31's program is built and never run.** Read:
       `scripts/smoke_check.sh:795-799` builds `31_project_main`, tests that
       the file exists and runs `make clean`; `sanitizer_check.sh:337` and
       `:346` glob `"$P5"/*.c`, which does not reach
@@ -659,12 +667,19 @@ where a check could pass without having run.
       smoke check and assert on its output, and build and run it with the
       sanitizer flags too (through its own Makefile with `CC` and `CFLAGS`
       set).
-- [ ] **R5.3 `.clangd` uses a different standard from the course.** Read:
+      Done 2026-11-30. The smoke check runs `31_project_main` and asserts
+      on its three lines; the sanitizer check builds a copy of the
+      directory with its Makefile (`CFLAGS` carries the sanitizer flags,
+      and the Makefile links with them) and runs it as a case. Proved with
+      an out-of-bounds write put into `helper.c` (then removed): the new
+      case reported it.
+- [x] **R5.3 `.clangd` uses a different standard from the course.** Read:
       line 9 is `-std=c23`, while the lessons teach `-std=c17` (D1) and
       CI's first pass compiles with it, so an editor accepts C23-only code
       that CI then rejects, against the file's own comment. Use
       `-std=c17` and fix the comment.
-- [ ] **R5.4 `scripts/pty_run.py` races and can die with a traceback.**
+      Done 2026-11-30. No test is possible for an editor setting.
+- [x] **R5.4 `scripts/pty_run.py` races and can die with a traceback.**
       Read: the window size is set from the parent after `pty.fork()`
       (line 64), so the child can reach `initscr()` before the terminal is
       80x24; and `os.write` at line 78 is not guarded, so typing at a
@@ -672,7 +687,14 @@ where a check could pass without having run.
       the child's status and log. Set the size before the child execs
       (open the pty first, or set it in the child), and treat a failed
       write as "the child is gone".
-- [ ] **R5.5 The book is published without waiting for `verify`.** Read:
+      Done 2026-11-30, without a failing check: neither fault could be made
+      to happen. The child saw 80x24 in 30 of 30 runs on macOS and in a
+      Linux container with the old script, and a write to a terminal the
+      child had closed did not raise. The child now sets the size on its
+      own terminal before `execvp`, and a failed write stops the typing
+      and reports the child's status. Both still behave on macOS and
+      Linux, and lessons 33 and 35 run under it in the sanitizer check.
+- [x] **R5.5 The book is published without waiting for `verify`.** Read:
       `deploy.yml` runs on every push to `main` alongside `verify.yml`,
       does not run `scripts/check_book_links.py`, and sets
       `cancel-in-progress: true` on the Pages group (lines 18-20), which
@@ -680,14 +702,25 @@ where a check could pass without having run.
       `false`. Publish only after `verify` succeeds on `main` (a
       `workflow_run` trigger, keeping `workflow_dispatch`), or at least
       add the link check, and set `cancel-in-progress: false`.
-- [ ] **R5.6 Workflow hygiene.** Read: only `pnpm/action-setup` is pinned
+      Done 2026-11-30, all three: `deploy.yml` runs on `workflow_run` of
+      `verify` on main, deploys only when it succeeded, checks out the
+      commit it verified (`head_sha`), runs the link check, and never
+      cancels a deployment in progress. `actionlint` passes; the first
+      real run is the push of this change.
+- [x] **R5.6 Workflow hygiene.** Read: only `pnpm/action-setup` is pinned
       to a commit; `taiki-e/install-action@v2` and the `actions/*@vN` steps
       follow tags that can move. No job has `timeout-minutes`, and
       `verify.yml` has no `concurrency` group, so superseded runs keep
       going. Pin every action to a full commit SHA with the version in a
       comment (look the SHAs up; do not guess), add timeouts and a
       concurrency group, and note the pins in the yearly "CI upkeep" item.
-- [ ] **R5.7 Nothing watches the site's dependencies for advisories.** The
+      Done 2026-11-30. Every action in the three workflows is pinned to the
+      commit its major tag pointed at (looked up with `gh api`, the exact
+      version in a comment); every job has `timeout-minutes` (10-30, for
+      jobs that take 12 s to 150 s); `verify` cancels a superseded run of
+      the same ref, which on main also means only the newest commit's book
+      is published. `actionlint` passes.
+- [x] **R5.7 Nothing watches the site's dependencies for advisories.** The
       project is in maintenance, so nobody will notice a CVE in `site/`.
       Dependabot is the wrong tool here: it opens pull requests and bumps
       versions, and this repository takes neither (work on `main` only;
@@ -695,9 +728,16 @@ where a check could pass without having run.
       weekly scheduled workflow that runs `pnpm audit --prod` in `site/`
       and fails on a high or critical advisory, which emails the
       maintainer; the fix is then a deliberate pin bump.
-- [ ] **R5.8 Stale comment in the `Makefile`** (lines 78-81): it says CI
+      Done 2026-11-30 as `.github/workflows/audit.yml` (Mondays, and by
+      hand), with one change: it audits every dependency, because the site
+      lists them all as devDependencies (adapter-node bundles them), so
+      `--prod` found nothing to check. Today it passes: three moderate
+      advisories, all in build-time tools (drizzle-kit's esbuild dev
+      server, satori's fflate, a postcss parser), none in the server.
+- [x] **R5.8 Stale comment in the `Makefile`** (lines 78-81): it says CI
       runs GCC's analyzer "without failing the build while it proves
       itself". The step has been blocking since 2026-11-20.
+      Done 2026-11-30.
 - **Done when:** a crash in any lesson fails the check that runs it, lesson
   31 runs under the smoke and sanitizer checks, and the book cannot be
   published from a commit that fails `verify`.
@@ -1394,7 +1434,11 @@ the lessons it serves.
 - [x] **`compile_commands.json`** or a `.clangd` file. Done 2026-11-20: a
       root `.clangd` adds the smoke check's flags (without `-Werror`).
 - [x] **CI upkeep.** Done 2026-11-20; see the Done log. Review the action
-      versions again once a year.
+      versions again once a year. Since R5.6 (2026-11-30) every action is
+      pinned to a commit with its version in a comment: to update one,
+      resolve the new tag to its commit (`gh api
+      repos/<owner>/<repo>/git/ref/tags/<tag>`, then the tag object if it
+      is annotated) and replace both.
 - [x] **Book link checking.** Done 2026-11-20; see the Done log.
 
 ### Later (P3): book and reader experience
@@ -1520,6 +1564,14 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: choices made while doing R5.**
+  - **The book deploys after `verify`, from the commit it verified,** via
+    `workflow_run`. A manual run still publishes main as it is.
+  - **The weekly audit covers every site dependency** at `--audit-level
+    high` (R5.7 said `--prod`, which checks nothing here). Moderate
+    advisories in build tools are left alone; a high one fails the run.
+  - **Actions are pinned to commits.** Updating means looking up the new
+    commit, as "CI upkeep" says.
 - **2026-11-30: choices made while doing R4.**
   - **`clang-analyzer-security.ArrayBound` stays off.** Turning it on
     reported an in-bounds index in lesson 30 that no plain rewrite avoids;
@@ -1717,6 +1769,15 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R5, checks and CI (details under each item). The
+  sanitizer check fails, rather than skips, when lesson 26's server dies
+  at startup (shown with a planted bug the old script passed); lesson 31
+  runs under both checks; `.clangd` uses `-std=c17`; `pty_run.py` sizes
+  the terminal in the child and survives a failed write (neither fault
+  reproduced); the book is published only after `verify` passes, with the
+  link check; every action is pinned to a commit, with job timeouts and a
+  `verify` concurrency group; a weekly `audit` workflow checks the site's
+  dependencies. Checked with `make verify GCC=gcc-16` and `actionlint`.
 - **2026-11-30:** R4, lesson corrections (details under each item).
   Lesson 17 keeps the last record of a file with no final newline, rejects
   `nan` and `inf` GPAs and loses its dead code; lesson 25 checks `ERANGE`

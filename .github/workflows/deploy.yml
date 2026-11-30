@@ -1,9 +1,12 @@
 name: deploy
 
 on:
-  push:
-    branches:
-      - main
+  # Publish only what passed: this runs when the verify workflow finishes on
+  # main, deploys only if it succeeded, and checks out the commit it verified.
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+    branches: [main]
   # A manual run publishes the book again without a new push. Use it when
   # deploy-pages fails with "No artifacts named github-pages": re-running the
   # failed job then fails with "Multiple artifacts", but a fresh run uploads
@@ -15,22 +18,30 @@ permissions:
   pages: write
   id-token: write
 
+# Never cancel a Pages deployment half way (GitHub's own Pages workflows use
+# false); a newer run waits for the one in progress.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # The commit verify passed, not whatever main points at by now. A manual
+      # run publishes main as it is.
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Install mdBook
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: mdbook@0.5.4
 
@@ -41,14 +52,17 @@ jobs:
       - name: Build book
         run: mdbook build
 
+      - name: Check internal links and anchors
+        run: python3 scripts/check_book_links.py
+
       - name: Configure Pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: book
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

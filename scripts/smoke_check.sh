@@ -849,6 +849,11 @@ printf 'Building %s\n' "$LESSON31_DIR"
 make -C "$LESSON31_DIR" clean >/dev/null
 make -C "$LESSON31_DIR" CC="$CC" CFLAGS="$EFFECTIVE_CFLAGS" >/dev/null
 test -x "$LESSON31_DIR/31_project_main"
+# Run what make built: main.c calls the function helper.c defines.
+lesson31_output=$("$LESSON31_DIR/31_project_main")
+expect_contains "$lesson31_output" "Message from main.c: Calling a function from another file..." "Lesson 31's program did not start in main.c."
+expect_contains "$lesson31_output" "Hello from the helper module! This message comes from helper.c." "Lesson 31's main.c did not reach the function in helper.c."
+expect_contains "$lesson31_output" "Message from main.c: The helper function has completed." "Lesson 31's program did not return to main.c."
 make -C "$LESSON31_DIR" clean >/dev/null
 
 newer_count=0

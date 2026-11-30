@@ -166,7 +166,8 @@ Makefile                                            maintainer entry points (not
 book.toml                                           mdBook config; output goes to book/ (git-ignored)
 book-theme/                                         book-only script and style: a link on every page to the lesson on the site
 .github/workflows/verify.yml                        CI: listing, format and shellcheck checks, mdbook build and link check, smoke check (clang + gcc), sanitizers and fuzzing, clang-tidy and GCC analyzer, site
-.github/workflows/deploy.yml                        publishes the book to GitHub Pages on push to main (or run by hand)
+.github/workflows/deploy.yml                        publishes the book to GitHub Pages after `verify` passes on main (or run by hand)
+.github/workflows/audit.yml                         weekly `pnpm audit` of the site's dependencies; fails on a high or critical advisory
 assets/images/site/                                 screenshots of the site used by README.md
 site/                                               the course website, cfromthegroundup.com (see below)
 ```
@@ -232,7 +233,7 @@ What `scripts/smoke_check.sh` does:
   a second time under C23.
 - Adds per-lesson link flags in `compile_lesson()`: `-pthread` (30), `-lm` (32),
   ncurses (33, 35). **A new lesson that needs a library must be added there.**
-- Builds lesson 31 through its own Makefile.
+- Builds lesson 31 through its own Makefile and runs the program.
 - Runs behavioural checks that assert on exact output strings:
   - lesson 30: empty-file handling
   - lesson 26: a server and client exchange over a free local port, then
@@ -277,12 +278,15 @@ What `scripts/sanitizer_check.sh` does (the `sanitizers` CI job, on Linux with
   (`run_terminal_lessons`); a harness also runs 35's `load_world()` and
   `cleanup()` on bad maps and a missing file.
 - Builds and runs every solution in `exercises/` the same way, with no input
-  and with a line of numbers.
+  and with a line of numbers, and builds a copy of lesson 31 through its own
+  Makefile with the sanitizer flags and runs it.
 - Repeats the non-terminal runs under MemorySanitizer (Clang on Linux only;
   ncurses is not instrumented) to catch reads of uninitialized memory, and runs
   lesson 30 under ThreadSanitizer.
 - Fails on any sanitizer report; every sanitizer exits with status 86, so a
-  lesson's own exit status for bad input is not mistaken for a finding.
+  lesson's own exit status for bad input is not mistaken for a finding. A
+  lesson 26 server that exits before the client connects is a failure
+  unless its port was taken (then it tries another).
 - **A new lesson that needs input, arguments or files needs a case there**
   (the default runs it with empty stdin and no arguments). A lesson that
   leaks, reads uninitialized memory or races fails this check.

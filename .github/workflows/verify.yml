@@ -2,20 +2,29 @@ name: verify
 
 on:
   pull_request:
+
   push:
 
 permissions:
   contents: read
 
+# A newer push to the same branch makes an older run pointless. On main that
+# also means the older commit's book is never published (deploy.yml publishes
+# only after a successful run), which is what we want.
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mdbook:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install mdBook
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: mdbook@0.5.4
 
@@ -42,6 +51,7 @@ jobs:
 
   smoke-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +61,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install ncurses headers
         run: sudo apt-get update && sudo apt-get install --yes libncurses-dev
@@ -66,9 +76,10 @@ jobs:
   # file parsers. Nothing may be skipped here.
   sanitizers:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Clang and ncurses headers
         run: sudo apt-get update && sudo apt-get install --yes clang libncurses-dev
@@ -95,7 +106,7 @@ jobs:
 
       - name: Upload failing fuzz inputs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fuzz-artifacts
           path: fuzz/artifacts/
@@ -105,9 +116,10 @@ jobs:
   # config was tuned with) and GCC's -fanalyzer.
   analyze:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install ncurses headers
         run: sudo apt-get update && sudo apt-get install --yes libncurses-dev
@@ -125,6 +137,7 @@ jobs:
 
   site:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: site
@@ -147,7 +160,7 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # No version input: it reads packageManager (pnpm@12.18.0).
       - name: Set up pnpm
@@ -156,7 +169,7 @@ jobs:
           package_json_file: site/package.json
 
       - name: Set up Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: site/.node-version
           cache: pnpm

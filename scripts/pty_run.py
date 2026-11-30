@@ -57,11 +57,13 @@ def main() -> int:
         os.environ.pop("COLUMNS", None)
         os.environ.pop("LINES", None)
         try:
+            # Size the terminal here, before the program starts: set from the
+            # parent, it could race the child's initscr(), which reads the size
+            # once.
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
             os.execvp(command[0], command)
         finally:
             os._exit(127)
-
-    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
     deadline = time.monotonic() + args.timeout
     next_key = time.monotonic() + 0.5
     status = None
@@ -75,7 +77,12 @@ def main() -> int:
                 print(f"{command[0]}: did not finish within {args.timeout:g} seconds", file=sys.stderr)
                 return 124
             if pieces and now >= next_key:
-                os.write(fd, pieces.pop(0).encode())
+                try:
+                    os.write(fd, pieces.pop(0).encode())
+                except OSError:
+                    # The program has closed its terminal or exited: stop
+                    # typing and report how it ended, below.
+                    pieces.clear()
                 next_key = now + 0.3
             ready, _, _ = select.select([fd], [], [], 0.05)
             if ready:

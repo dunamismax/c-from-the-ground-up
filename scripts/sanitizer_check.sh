@@ -274,10 +274,29 @@ run_socket_pair() {
             esac
             return 0
         fi
-        kill "$server_pid" 2>/dev/null || true
-        wait "$server_pid" 2>/dev/null || true
+
+        # The server exited before a client could connect. A sanitizer report
+        # or a crash is a finding, not a busy port. Only a port another
+        # program holds is worth another try; a sandbox that forbids binding
+        # ends the attempts; anything else is a failure.
+        status=0
+        wait "$server_pid" || status=$?
+        output=$(cat "$log")
+        case "$output" in
+            *"Sanitizer"*|*"runtime error:"*)
+                fail "26_simple_socket_server: sanitizer report at startup." "$output"
+                ;;
+        esac
+        if [ "$status" = "$FOUND" ] || [ "$status" -gt 128 ]; then
+            fail "26_simple_socket_server: exited with status $status at startup." "$output"
+        fi
+        case "$output" in
+            *"Address already in use"*) continue ;;
+            *"Operation not permitted"*) break ;;
+        esac
+        fail "26_simple_socket_server: exited at startup with status $status." "$output"
     done
-    printf 'Skipping lesson 26 (could not start the server on a local port).\n'
+    skip_or_fail "lesson 26: could not start the server on a local port"
 }
 
 # Lessons 33 and 35 need a terminal: run them in a pseudo-terminal, typing
@@ -405,6 +424,16 @@ run_lessons() {
     done
 
     run_case "35 world loader" "$bin/capstone_loader" '' world.map bad_room.map bad_link.map missing.map
+
+    # Lesson 31 is several files built by its own Makefile, which the globs
+    # above never reach. Build a copy of it with the same flags (its Makefile
+    # links with CFLAGS too) and run the program.
+    lesson31=$BUILD_DIR/lesson31
+    rm -rf "$lesson31"
+    cp -R "$P5/31_make_files_for_multi_file_projects" "$lesson31"
+    make -s -C "$lesson31" CC="$CC" CFLAGS="$CFLAGS $STANDARD $*" >/dev/null ||
+        fail "Could not build lesson 31 with $*."
+    run_case 31_project_main "$lesson31/31_project_main" ''
 
     # The worked exercise solutions (exercises/<chapter>/): with no input,
     # and with a line of numbers that answers every prompt they have.
