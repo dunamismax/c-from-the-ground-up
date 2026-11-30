@@ -267,3 +267,9 @@ start a new one.
 1. Print every argument with its index, using a loop from 0 to `argc - 1`.
 2. Write a program that adds up all of its numeric arguments, rejecting any that `strtol` cannot fully convert.
 3. Try the lesson with `30abc`, `abc` and `99999999999999999999` as the age, and match each message to the check that caught it.
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/15-command-line-arguments/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/15-command-line-arguments)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/15-command-line-arguments#solutions).

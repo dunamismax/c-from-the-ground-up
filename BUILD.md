@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2-R6, R7.1 and R7.2 are done and deployed; R7.3 is open. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | R7.3, worked solutions for Part 2 (chapters 10-15), under [R7](#r7-curriculum-improvements-no-new-lessons). Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) done in code: R1 is done and applied on the server (R1.7 waits for a decision), R2-R7.2 are done and deployed, and R7.3 (Part 2's worked solutions) is on `main`, not yet deployed. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | Nothing is planned. Phase R's only open item is R1.7, which waits for the maintainer (step 6 under [Needs the maintainer](#needs-the-maintainer)). R7.3 reaches https://cfromthegroundup.com when the maintainer asks for a deploy (`site/deploy/README.md`). |
 | **In progress** | Nothing. |
 | **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done and deployed; R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
 | **Live** | https://cfromthegroundup.com serves `08f939b`, deployed 2026-11-30 at the maintainer's request: all of Phase R so far (R2-R7.2). The first attempt, `be5afb0`, stopped safely at the candidate check and was fixed forward (Done log). Node 26.13.1, pnpm-built, `pg` driver. Umami v3.4.1 runs on the same host (127.0.0.1:4321) with analytics off on the site; its admin password is in `/etc/web-apps/umami/admin-password`. The backup script and unit are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus Phase R: R1 (deploy scripts), R2 (site server hardening), R3 (interface corrections), R4 (lesson corrections), R5 (checks and CI), R6 (documentation) and R7.1-R7.2 (curriculum), all live since `08f939b`. `make verify GCC=gcc-16` and CI's `verify` workflow green. |
+| **`main`** | v2.0.0 plus Phase R: R1 (deploy scripts), R2 (site server hardening), R3 (interface corrections), R4 (lesson corrections), R5 (checks and CI), R6 (documentation) and R7.1-R7.2 (curriculum), all live since `08f939b`, and R7.3 (worked solutions for chapters 10-15), not yet deployed. `make verify GCC=gcc-16` green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -29,8 +29,8 @@ work.
 Phase R is the planned work. What else was not built is kept below, unticked,
 as a record; it is not planned.
 
-- **Exercise solutions for Parts 3-6** (chapters 16-38). Part 1 has worked
-  solutions and Part 2's are planned as R7.3; the later chapters keep their
+- **Exercise solutions for Parts 3-6** (chapters 16-38). Parts 1 and 2 have
+  worked solutions (Part 2's were R7.3); the later chapters keep their
   "Try It Yourself" exercises without them.
 - **Content expansion ideas** (a C23 lesson, CMake, `poll()` and Unix
   sockets, libsodium, cross-compilation) and **W8+** (quizzes,
@@ -49,7 +49,7 @@ as a record; it is not planned.
 | [R4. Lesson corrections](#r4-lesson-corrections) | Done |
 | [R5. Checks and CI](#r5-checks-and-ci) | Done |
 | [R6. Documentation](#r6-documentation) | Done |
-| [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | R7.1 and R7.2 done; R7.3 open |
+| [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Done; R7.1-R7.2 deployed, R7.3 waits for the next deploy |
 | [W0. Inputs from the maintainer](#w0-inputs-from-the-maintainer-agents-ask-do-not-block-on-these) | Done, except the optional OAuth app |
 | [W1. Scaffold the app](#w1-scaffold-the-app) | Done |
 | [W2. Course content pipeline](#w2-course-content-pipeline) | Done |
@@ -830,8 +830,8 @@ maintainer"); both files work as they are.
 
 #### R7. Curriculum improvements (no new lessons)
 
-**Status:** R7.1 and R7.2 done 2026-11-30; R7.3 (Part 2's worked
-solutions) is open. These change what existing lessons teach, so they
+**Status:** Done 2026-11-30 (R7.1-R7.3). R7.3, Part 2's worked
+solutions, is on `main` and reaches the site with the next deploy. These change what existing lessons teach, so they
 need more care than a correction: keep each addition short, use only what
 the course has taught by that lesson, and update the chapter prose, the
 exercises if they are affected, and the glossary.
@@ -886,15 +886,31 @@ exercises if they are affected, and the glossary.
       inline (the site drops code blocks from that section and shows its
       own commands). The suggested command builds and runs cleanly for all
       three lessons.
-- [ ] **R7.3 Worked solutions for Part 2** (chapters 10-15, 18 files). This
+- [x] **R7.3 Worked solutions for Part 2** (chapters 10-15, 18 files). This
       is the first slice of the unfinished **Exercise solutions** item in
       the course content track (Later, P3), which has the conventions and
       the checks each solution needs. Part 2 comes first because pointers,
       structs, `malloc` and file I/O are where beginners get stuck. Tick
       it here and update that item's `Remaining:` line.
-      Remaining: all of it. Not started on 2026-11-30: 18 new teaching
-      programs plus their smoke-check assertions are a session of their
-      own.
+      Done 2026-11-30: 18 solutions in `exercises/10-pointers/` to
+      `exercises/15-command-line-arguments/`, and the linking paragraph at
+      the end of chapters 10-15. Where a solution needs something the
+      course has not taught yet, it explains it on the spot (`const` before
+      Lesson 16, `continue`, `errno`/ERANGE and `LONG_MAX` in 15's sum) or
+      names the lesson that covers it. The "what happens" exercises answer
+      with real output: 10.3's addresses and 15.3's `strtol` results come
+      from running the programs, and 13.3's leak report from removing
+      `free` and building with `-fsanitize=address -g` under GCC 15 in
+      Docker (on macOS it needs `ASAN_OPTIONS=detect_leaks=1`, which the
+      comments say). 10.3 deliberately does not subtract the two addresses,
+      which would be undefined behavior. `run_exercise_checks` now runs the
+      solutions in a scratch directory (chapter 14 writes files) and passes
+      program arguments (chapter 15); 47 new assertions, including an
+      append that must keep the first run's line and a sum that must refuse
+      to overflow (shown to fail with the overflow guard removed: the total
+      wrapped to -2). Each compiles warning-free under Clang and GCC 16 in
+      C17 and C23 and is clean under clang-tidy, `make analyze GCC=gcc-16`,
+      `make sanitize` and `make sanitize-linux`; `make smoke-linux` passes.
 - **Done when:** a reader meets no keyword or library call that the course
   has not explained by that point, and Part 2's exercises have solutions on
   the site.
@@ -1529,8 +1545,8 @@ the lessons it serves.
       each compiles warning-free under Clang and GCC in C17 and C23, is
       clean under clang-tidy and GCC's analyzer, and has output assertions
       in `run_exercise_checks`.
-      Remaining: Parts 2-6, chapters 10-38 (87 solutions). Part 2 (chapters
-      10-15) is planned as R7.3 in Phase R; Parts 3-6 are not planned. Do a
+      Part 2 (chapters 10-15, 18 solutions) was done as R7.3 on 2026-11-30.
+      Remaining: Parts 3-6, chapters 16-38 (69 solutions), not planned. Do a
       part at a time; each chapter needs its three files, its lines in
       `run_exercise_checks`, and the linking paragraph at the end of the
       chapter. Lessons 26-30 need POSIX, and 33 and 35 a terminal, so their
@@ -1849,6 +1865,14 @@ pick them up.
 
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
+
+- **2026-11-30:** R7.3, worked solutions for Part 2: 18 programs for the
+  exercises of chapters 10-15 (pointers, arrays, structs, `malloc`, file
+  I/O, `argv`), linked from each chapter and shown on the site after the
+  next deploy. The smoke check runs them in a scratch directory, passes
+  arguments, and asserts on each answer (47 new assertions). Checked with
+  `make verify GCC=gcc-16`, `make analyze GCC=gcc-16`, `make smoke-linux`
+  and `make sanitize-linux`. Phase R is done apart from R1.7 (maintainer).
 
 - **2026-11-30:** Deployed Phase R's site changes. The first cutover of
   `be5afb0` stopped at step 4 (candidate): `GET /api/account` answered 500

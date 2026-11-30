@@ -180,3 +180,9 @@ start a new one.
 1. Add an `int age` member to `struct Student`, set it and print it.
 2. Make an array of three students and print them all with a loop.
 3. Write `void print_student(const struct Student *s)` and use it instead of the repeated `printf` calls.
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/12-structs/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/12-structs)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/12-structs#solutions).

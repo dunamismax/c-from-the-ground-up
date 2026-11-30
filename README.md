@@ -105,7 +105,7 @@ taught.
 - **This repository:** the source of the course. Every lesson is one `.c` file
   under `Part */`, and the site and the book are both generated from those
   files. Clone it to read and run the lessons in your own editor. Worked
-  solutions to the Part 1 exercises (lessons 1-9) are in
+  solutions to the Part 1 and Part 2 exercises (lessons 1-15) are in
   [`exercises/`](exercises/).
 
 ## Running the lessons from this repository

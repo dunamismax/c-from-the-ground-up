@@ -229,3 +229,9 @@ start a new one.
 1. Ask the user for each GPA instead of computing dummy values, checking every `scanf`.
 2. Print the average of the stored GPAs before freeing the memory.
 3. Remove the `free` call and build with `-fsanitize=address -g` (Clang or GCC on Linux, Clang on macOS). Read the leak report, then put `free` back.
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/13-dynamic-memory-allocation/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/13-dynamic-memory-allocation)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/13-dynamic-memory-allocation#solutions).

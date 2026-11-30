@@ -146,7 +146,7 @@ Part 5 - Expert Systems & Application Development/  lessons 31-35
     31_make_files_for_multi_file_projects/          the only multi-file lesson (own Makefile)
 Part 6 - The Toolsmith Path_ Debugging, UB and Testing/  lessons 36-38
 tests/                                              unit tests for lessons 20 and 28 (lesson 38's `#define main` trick); the smoke and sanitizer checks run them
-exercises/NN-slug/                                  worked solutions to a chapter's exercises, one `.c` file each (Part 1, chapters 01-09); the site shows them on the lesson page
+exercises/NN-slug/                                  worked solutions to a chapter's exercises, one `.c` file each (Parts 1-2, chapters 01-15); the site shows them on the lesson page
 fuzz/                                               libFuzzer targets for the lesson 34 and 35 parsers, with seed inputs in fuzz/corpus/<target>/
 src/SUMMARY.md                                      book table of contents (mdBook)
 src/index.md                                        book introduction page
@@ -258,7 +258,10 @@ What `scripts/smoke_check.sh` does:
     missing file
   - `exercises/`: `run_exercise_checks` compiles every solution (both
     standards), runs each with no input and with garbage (a hang or a crash
-    fails), and asserts on the answer each one prints
+    fails), and asserts on the answer each one prints. The runs happen in a
+    scratch directory, because chapter 14's solutions write files, and
+    `expect_exercise` takes the program's arguments after the expected text
+    (chapter 15)
   - lessons 36-38: `run_toolsmith_checks` checks their output, builds 36 with
     `-DSHOW_BUG` and 37 with `-DSHOW_UB` and expects the AddressSanitizer and
     UBSan reports the lessons describe, and compiles and runs `tests/*.c`
@@ -560,9 +563,9 @@ Each `src/chapters/NN-slug.md` contains:
 ## Exercise solutions
 
 `exercises/<chapter-slug>/` holds one worked solution per exercise of that
-chapter, named `<exercise number>_<snake_case>.c`. Part 1 (chapters 01-09)
-has them; BUILD.md's Ideas inbox tracks the rest. `06-loops/3_guessing_game.c`
-is a good reference.
+chapter, named `<exercise number>_<snake_case>.c`. Parts 1 and 2 (chapters
+01-15) have them; BUILD.md's "Exercise solutions" item records the rest.
+`06-loops/3_guessing_game.c` is a good reference.
 
 - A solution follows the lesson conventions (style, ASCII, strict flags,
   checked input, `-std=c17` in its compile command) and uses **only what the
@@ -580,7 +583,9 @@ is a good reference.
   (`01-hello-world/3_missing_semicolon.c`, `03-user-input/3_leftover_newline.c`).
 - The comments explain why, not just what: the solution is a small lesson.
 - Each solution needs lines in `run_exercise_checks` in the smoke check that
-  assert on its output. `07-functions/3_definition_order.c` is the one file
+  assert on its output. The sanitizer check runs every solution with no
+  arguments, so one that needs arguments (chapter 15) must handle none
+  without crashing: print a usage line and exit with status 1. `07-functions/3_definition_order.c` is the one file
   built with `-Wno-missing-prototypes`, because deleting the prototype is the
   exercise.
 - The site reads the directory at build time (`Lesson.solutions`) and shows

@@ -183,3 +183,9 @@ start a new one.
 1. Loop over `grades` with a pointer that you move with `p++` instead of an index.
 2. Write `int sum(const int *values, int count)` and call it with `grades`.
 3. Print `sizeof(grades)` in `main` and `sizeof(values)` inside your `sum` function. Why are they different?
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/11-pointers-and-arrays/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/11-pointers-and-arrays)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/11-pointers-and-arrays#solutions).

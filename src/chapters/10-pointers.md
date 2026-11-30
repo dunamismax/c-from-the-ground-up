@@ -198,3 +198,9 @@ start a new one.
 1. Declare a `double` and a pointer to it, change the value through the pointer, and print both the variable and the pointer.
 2. Write `void reset(int *value)` that sets the pointed-to integer to 0, and call it on `score`.
 3. Print the address of two neighbouring local variables. How far apart are they? (The answer depends on your compiler; there is no single right one.)
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/10-pointers/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/10-pointers)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/10-pointers#solutions).

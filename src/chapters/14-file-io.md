@@ -228,3 +228,9 @@ start a new one.
 1. Open the file in append mode (`"a"`) and add a line with the current score each time the program runs.
 2. Count the lines while reading the file back and print the total at the end.
 3. Change the file name to a directory that does not exist, such as `"no/such/dir/file.txt"`, and check that the error message appears.
+
+Try each one yourself before you look at a worked solution. The solutions,
+with the reasoning in their comments, are in
+[`exercises/14-file-io/`](https://github.com/dunamismax/c-from-the-ground-up/tree/main/exercises/14-file-io)
+in the repository and
+[on this lesson's page on the website](https://cfromthegroundup.com/lessons/14-file-io#solutions).

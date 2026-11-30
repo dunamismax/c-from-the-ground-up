@@ -537,15 +537,24 @@ run_hash_table_check() {
 
 # run_exercise <chapter>/<name> <stdin text>: run one worked solution.
 # Sets RUN_OUTPUT and RUN_STATUS.
+# run_exercise <chapter>/<name> <stdin text> [args...]
 run_exercise() {
-    run_lesson_with_input "$BUILD_DIR/exercise_$(printf '%s' "$1" | tr '/' '_')" "$2"
+    exercise_name=$1
+    exercise_input=$2
+    shift 2
+    run_lesson_with_input "$BUILD_DIR/exercise_$(printf '%s' "$exercise_name" | tr '/' '_')" "$exercise_input" "$@"
 }
 
-# expect_exercise <chapter>/<name> <stdin text> <status> <expected output>
+# expect_exercise <chapter>/<name> <stdin text> <status> <expected output> [args...]
 expect_exercise() {
-    run_exercise "$1" "$2"
-    expect_status "$3" "Exercise solution $1 exited with the wrong status for input: $2"
-    expect_contains "$RUN_OUTPUT" "$4" "Exercise solution $1 did not print \"$4\" for input: $2"
+    expected_name=$1
+    expected_input=$2
+    expected_status=$3
+    expected_text=$4
+    shift 4
+    run_exercise "$expected_name" "$expected_input" "$@"
+    expect_status "$expected_status" "Exercise solution $expected_name exited with the wrong status for input: $expected_input $*"
+    expect_contains "$RUN_OUTPUT" "$expected_text" "Exercise solution $expected_name did not print \"$expected_text\" for input: $expected_input $*"
 }
 
 # The worked solutions in exercises/<chapter>/ meet the same bar as the
@@ -554,6 +563,12 @@ expect_exercise() {
 # answer its comments promise.
 run_exercise_checks() {
     exercise_count=0
+    # Some solutions write files (chapter 14), so they all run in a scratch
+    # directory rather than wherever the check was started.
+    exercise_work=$BUILD_DIR/exercise_work
+    mkdir -p "$exercise_work"
+    exercise_saved_dir=$(pwd)
+    cd "$exercise_work"
     for solution in "$ROOT_DIR"/exercises/*/*.c; do
         [ -f "$solution" ] || continue
         chapter=$(basename "$(dirname "$solution")")
@@ -584,7 +599,10 @@ run_exercise_checks() {
         done
         exercise_count=$((exercise_count + 1))
     done
-    [ "$exercise_count" -gt 0 ] || return 0
+    if [ "$exercise_count" -eq 0 ]; then
+        cd "$exercise_saved_dir"
+        return 0
+    fi
 
     run_exercise 01-hello-world/2_three_lines ''
     three_lines=$(printf 'Roses are red,\nViolets are blue,\nC is a language.')
@@ -655,6 +673,79 @@ run_exercise_checks() {
     expect_exercise 09-strings/3_room_to_append '' 0 "the joined string needs 20."
     expect_contains "$RUN_OUTPUT" "Not enough room, so strcat was not called." "Exercise solution 3_room_to_append called strcat without room."
 
+    expect_exercise 10-pointers/1_double_pointer '' 0 "After:  temperature is 25.5"
+    expect_contains "$RUN_OUTPUT" "*p_temperature is 25.5" "Exercise solution 1_double_pointer did not read the new value through the pointer."
+    pointer_address=$(printf '%s\n' "$RUN_OUTPUT" | sed -n 's/^p_temperature holds the address *//p')
+    variable_address=$(printf '%s\n' "$RUN_OUTPUT" | sed -n 's/^&temperature is the address *//p')
+    if [ -z "$pointer_address" ] || [ "$pointer_address" != "$variable_address" ]; then
+        fail_with_output "Exercise solution 1_double_pointer printed two different addresses." "$RUN_OUTPUT"
+    fi
+    expect_exercise 10-pointers/2_reset '' 0 "Before reset: score is 94"
+    expect_contains "$RUN_OUTPUT" "After reset:  score is 0" "Exercise solution 2_reset did not reset score through the pointer."
+    expect_exercise 10-pointers/3_neighbour_addresses '' 0 "One int takes 4 bytes."
+    expect_contains "$RUN_OUTPUT" "second = 2, stored at " "Exercise solution 3_neighbour_addresses did not print the second address."
+
+    expect_exercise 11-pointers-and-arrays/1_pointer_loop '' 0 "Grades: 85 92 78 99 67"
+    expect_exercise 11-pointers-and-arrays/2_sum '' 0 "The sum of the grades is 421."
+    expect_exercise 11-pointers-and-arrays/3_sizeof_array_and_pointer '' 0 "In main: sizeof(grades) is 20 bytes."
+    expect_contains "$RUN_OUTPUT" "= 5 elements." "Exercise solution 3_sizeof_array_and_pointer counted the elements wrongly."
+    pointer_sizes=$(printf '%s\n' "$RUN_OUTPUT" | sed -n 's/^In sum:  sizeof(values) is \([0-9]*\) bytes, the same as sizeof(int \*), \([0-9]*\)\.$/\1 \2/p')
+    case "$pointer_sizes" in
+        "4 4"|"8 8") ;;
+        *) fail_with_output "Exercise solution 3_sizeof_array_and_pointer did not show sizeof(values) as the size of a pointer." "$RUN_OUTPUT" ;;
+    esac
+
+    expect_exercise 12-structs/1_student_age '' 0 "Student Age:  20"
+    expect_contains "$RUN_OUTPUT" "Age through the pointer: 20" "Exercise solution 1_student_age did not reach age through the pointer."
+    expect_exercise 12-structs/2_three_students '' 0 "Jane Doe        12345  3.80"
+    expect_contains "$RUN_OUTPUT" "Ada Lovelace    12347  4.00" "Exercise solution 2_three_students did not print the third student."
+    expect_exercise 12-structs/3_print_student '' 0 "Student GPA:  3.80"
+    expect_contains "$RUN_OUTPUT" "Student GPA:  4.00" "Exercise solution 3_print_student did not print the changed GPA."
+
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '3\n3.5\n2.8\n4.0\n' 0 "Student 2 GPA: 2.80"
+    expect_contains "$RUN_OUTPUT" "Student 3 GPA: 4.00" "Exercise solution 1_ask_for_gpas did not store the last GPA."
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '2\nabc\n' 1 "That was not a number."
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '2\n3.0\n' 1 "That was not a number."
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '2\nnan\n' 1 "A GPA must be between 0.0 and 4.0."
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '1\n4.5\n' 1 "A GPA must be between 0.0 and 4.0."
+    expect_exercise 13-dynamic-memory-allocation/1_ask_for_gpas '0\n' 1 "Invalid number of students."
+    expect_exercise 13-dynamic-memory-allocation/2_average_gpa '3\n' 0 "Average GPA: 2.70"
+    expect_exercise 13-dynamic-memory-allocation/2_average_gpa '1\n' 0 "Average GPA: 2.50"
+    expect_exercise 13-dynamic-memory-allocation/3_leak_report '3\n' 0 "Memory has been released."
+
+    # 1_append_score adds a line each run: two runs from nothing, two lines.
+    rm -f score_history.txt
+    run_exercise 14-file-io/1_append_score ''
+    expect_exercise 14-file-io/1_append_score '' 0 "Everything in score_history.txt so far:"
+    if [ "$(printf '%s\n' "$RUN_OUTPUT" | grep -c '^Player: Max, Score: 100$')" -ne 2 ]; then
+        fail_with_output "Exercise solution 1_append_score did not keep the first run's line." "$RUN_OUTPUT"
+    fi
+    expect_exercise 14-file-io/2_count_lines '' 0 "The file has 3 lines."
+    expect_exercise 14-file-io/3_missing_directory '' 1 "Error: Could not open file 'no/such/dir/file.txt' for writing."
+    expect_not_contains "$RUN_OUTPUT" "Successfully wrote" "Exercise solution 3_missing_directory carried on after fopen failed."
+
+    expect_exercise 15-command-line-arguments/1_print_arguments '' 0 "This program got 3 argument(s):" "two words" 42
+    expect_contains "$RUN_OUTPUT" 'argv[1] = "two words"' "Exercise solution 1_print_arguments split a quoted argument."
+    expect_contains "$RUN_OUTPUT" 'argv[2] = "42"' "Exercise solution 1_print_arguments missed the last argument."
+    expect_exercise 15-command-line-arguments/2_sum_arguments '' 0 "The total is 32." 10 -3 25
+    expect_exercise 15-command-line-arguments/2_sum_arguments '' 1 "The total is 17." 10 abc 5x 7
+    expect_contains "$RUN_OUTPUT" "2 argument(s) were skipped." "Exercise solution 2_sum_arguments did not count the skipped arguments."
+    expect_exercise 15-command-line-arguments/2_sum_arguments '' 1 "The total is 5." 99999999999999999999 5
+    expect_exercise 15-command-line-arguments/2_sum_arguments '' 1 'Skipping "9223372036854775807"' 9223372036854775807 9223372036854775807
+    # With a 64-bit long the first one fits and the second would overflow
+    # the total; with a 32-bit long both are out of range for strtol.
+    case "$RUN_OUTPUT" in
+        *"The total is 9223372036854775807."*)
+            expect_contains "$RUN_OUTPUT" "the total would be too big for a long" "Exercise solution 2_sum_arguments let the total overflow."
+            ;;
+    esac
+    expect_exercise 15-command-line-arguments/2_sum_arguments '' 1 "Usage:"
+    expect_exercise 15-command-line-arguments/3_which_check '' 0 "Caught by: *end != '\0'"
+    expect_contains "$RUN_OUTPUT" "Caught by: end == argv[2]" "Exercise solution 3_which_check missed the no-digits check."
+    expect_contains "$RUN_OUTPUT" "Caught by: parsed_age < 0 || parsed_age > 150" "Exercise solution 3_which_check missed the range check."
+    expect_contains "$RUN_OUTPUT" "Accepted: a whole number from 0 to 150." "Exercise solution 3_which_check rejected a good age."
+
+    cd "$exercise_saved_dir"
     printf 'Checked %d exercise solutions.\n' "$exercise_count"
 }
 
