@@ -50,6 +50,6 @@ int main(void)
  * 5 4 3 2 1, with both the 5 and the 1.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_reverse_order 2_reverse_order.c
+ *   cc -Wall -Wextra -std=c17 -o 2_reverse_order 2_reverse_order.c
  *   ./2_reverse_order
  */

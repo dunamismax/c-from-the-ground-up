@@ -44,6 +44,6 @@ int main(void)
  * `(double)total_score / 5`.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_average_temperature 3_average_temperature.c
+ *   cc -Wall -Wextra -std=c17 -o 3_average_temperature 3_average_temperature.c
  *   ./3_average_temperature
  */

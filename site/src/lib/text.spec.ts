@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capitalize, countWord, excerpt } from './text.js';
+import { capitalize, countWord, excerpt, joinList } from './text.js';
 
 describe('excerpt', () => {
 	it('keeps short text as it is, with whitespace collapsed', () => {
@@ -26,5 +26,14 @@ describe('countWord', () => {
 		expect(capitalize(countWord(6))).toBe('Six');
 		expect(countWord(10)).toBe('ten');
 		expect(countWord(38)).toBe('38');
+	});
+});
+
+describe('joinList', () => {
+	it('joins with commas and a final "and"', () => {
+		expect(joinList([])).toBe('');
+		expect(joinList(['33'])).toBe('33');
+		expect(joinList(['33', '35'])).toBe('33 and 35');
+		expect(joinList(['26', '29', '30'])).toBe('26, 29 and 30');
 	});
 });

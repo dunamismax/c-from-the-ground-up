@@ -1,0 +1,43 @@
+name: Lesson correction
+description: A wrong or confusing comment, code that does not do what it says, or a compile problem.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A wrong comment is a bug, so small reports are welcome.
+        For a security problem with the website, see SECURITY.md instead.
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: The lesson number and title, or a link to the page.
+      placeholder: "Lesson 17: Student Record System"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem
+      options:
+        - A comment or explanation is wrong
+        - A comment or explanation is confusing
+        - The program does not do what the comments say
+        - It does not compile, or compiles with warnings
+        - An exercise needs something the course has not taught yet
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you expected, and what happened
+      description: Quote the line or comment if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: For compile or run problems
+      description: Your operating system, the output of `cc --version`, and the exact command and its output.
+      render: text

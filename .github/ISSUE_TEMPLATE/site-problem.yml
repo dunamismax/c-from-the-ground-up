@@ -1,0 +1,35 @@
+name: Site problem
+description: Something broken or hard to use on cfromthegroundup.com.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. For a security problem, please do not open an issue: see
+        SECURITY.md for how to report it privately.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, for example https://cfromthegroundup.com/lessons/01-hello-world
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Firefox 140 on Windows 11, Safari on an iPhone, ..."
+  - type: dropdown
+    id: account
+    attributes:
+      label: Were you signed in?
+      options:
+        - "No"
+        - "Yes"
+        - Not sure

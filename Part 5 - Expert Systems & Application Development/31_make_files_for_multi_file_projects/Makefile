@@ -14,7 +14,7 @@
 # single source files. While great for learning, real-world applications are almost
 # always split into multiple files for organization, reusability, and clarity.
 #
-# Typing out long `gcc` commands for every file becomes tedious and error-prone.
+# Typing out long `cc` commands for every file becomes tedious and error-prone.
 # Imagine a project with 50 files! This is where the `make` utility comes in.
 #
 # WHAT IS A MAKEFILE?
@@ -37,7 +37,7 @@
 # It's convention to use all caps for variable names.
 
 # The C compiler we want to use.
-CC = gcc
+CC = cc
 
 # The flags we pass to the compiler. These are the same flags we've been using.
 # CFLAGS stands for "C Compiler Flags".
@@ -63,7 +63,7 @@ $(TARGET): main.o helper.o
 
 # This rule says: To make `main.o`, you need `main.c` and `helper.h`.
 # If `main.c` or `helper.h` has changed since the last time `main.o` was built,
-# `make` will run the recipe. The `-c` flag tells GCC to COMPILE ONLY, creating
+# `make` will run the recipe. The `-c` flag tells the compiler to COMPILE ONLY, creating
 # an "object file" (`.o`) without linking.
 main.o: main.c helper.h
 	$(CC) $(CFLAGS) -c main.c

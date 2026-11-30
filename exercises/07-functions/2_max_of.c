@@ -61,6 +61,6 @@ int max_of(int a, int b)
  * on its own.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_max_of 2_max_of.c
+ *   cc -Wall -Wextra -std=c17 -o 2_max_of 2_max_of.c
  *   ./2_max_of
  */

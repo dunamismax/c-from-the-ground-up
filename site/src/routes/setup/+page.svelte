@@ -2,6 +2,7 @@
 	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PageMeta from '#lib/components/PageMeta.svelte';
 	import { GITHUB_URL } from '#lib/site.js';
+	import { joinList } from '#lib/text.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -70,9 +71,9 @@
 				</li>
 			</ul>
 			<p>
-				Lessons 1 to 25 and 36 to 38 are portable C and run anywhere. Lessons 26 to 35 use POSIX
-				system calls or the ncurses library, so they need macOS, Linux, or Linux inside Windows
-				(WSL). The instructions below set all of that up.
+				Most lessons are portable C and run anywhere. Lessons {joinList(data.posixLessons)} use POSIX
+				system calls and lessons {joinList(data.ncursesLessons)} use the ncurses library, so those need
+				macOS, Linux, or Linux inside Windows (WSL). The instructions below set all of that up.
 			</p>
 
 			<h2 id="macos">macOS</h2>
@@ -93,14 +94,15 @@
 
 			<h2 id="linux">Linux</h2>
 			<p>
-				Install the compiler, <code>make</code> and the ncurses headers with your package manager.
+				Install the compiler, <code>make</code>, the ncurses headers and <code>git</code> (to get the
+				lesson files) with your package manager.
 			</p>
 			<p>Debian, Ubuntu and Linux Mint:</p>
-			{@render shell(['sudo apt update', 'sudo apt install build-essential libncurses-dev'])}
+			{@render shell(['sudo apt update', 'sudo apt install build-essential libncurses-dev git'])}
 			<p>Fedora:</p>
-			{@render shell(['sudo dnf install gcc make ncurses-devel'])}
+			{@render shell(['sudo dnf install gcc make ncurses-devel git'])}
 			<p>Arch Linux:</p>
-			{@render shell(['sudo pacman -S base-devel ncurses'])}
+			{@render shell(['sudo pacman -S base-devel ncurses git'])}
 			<p>Then check that the compiler answers:</p>
 			{@render shell(['cc --version'])}
 

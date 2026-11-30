@@ -50,6 +50,6 @@ int main(void)
  * then is that 3 converted, giving 3.0. The fraction was already gone.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_three_divisions 2_three_divisions.c
+ *   cc -Wall -Wextra -std=c17 -o 2_three_divisions 2_three_divisions.c
  *   ./2_three_divisions
  */

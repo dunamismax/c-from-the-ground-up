@@ -8,7 +8,7 @@ Welcome to a pivotal moment in your C journey. Until now, we have worked with
 single source files. While great for learning, real-world applications are almost
 always split into multiple files for organization, reusability, and clarity.
 
-Typing out long `gcc` commands for every file becomes tedious and error-prone.
+Typing out long `cc` commands for every file becomes tedious and error-prone.
 Imagine a project with 50 files. This is where the `make` utility comes in.
 
 ## What is a Makefile?
@@ -191,7 +191,7 @@ void say_hello_from_helper(void)
  * 3. `helper.c` (Source file): This file *defines* the `say_hello_from_helper`
  *    function, providing the actual code for it.
  *
- * 4. `Makefile`: This is the instruction manual for the compiler. It tells `gcc`
+ * 4. `Makefile`: This is the instruction manual for the compiler. It tells `cc`
  *    how to compile `main.c` and `helper.c` separately into "object files",
  *    and then how to "link" them together into a single, final executable.
  */
@@ -228,7 +228,7 @@ int main(void)
  * |                                 - COMPILATION -                                   |
  * =====================================================================================
  *
- * NOTE: Do NOT compile this file directly with a simple `gcc` command.
+ * NOTE: Do NOT compile this file directly with a simple `cc` command.
  *
  * This is a multi-file project. To compile and run it, you must use the
  * `make` utility with the provided `Makefile`.
@@ -268,7 +268,7 @@ to automate the build process.
 # single source files. While great for learning, real-world applications are almost
 # always split into multiple files for organization, reusability, and clarity.
 #
-# Typing out long `gcc` commands for every file becomes tedious and error-prone.
+# Typing out long `cc` commands for every file becomes tedious and error-prone.
 # Imagine a project with 50 files! This is where the `make` utility comes in.
 #
 # WHAT IS A MAKEFILE?
@@ -291,7 +291,7 @@ to automate the build process.
 # It's convention to use all caps for variable names.
 
 # The C compiler we want to use.
-CC = gcc
+CC = cc
 
 # The flags we pass to the compiler. These are the same flags we've been using.
 # CFLAGS stands for "C Compiler Flags".
@@ -317,7 +317,7 @@ $(TARGET): main.o helper.o
 
 # This rule says: To make `main.o`, you need `main.c` and `helper.h`.
 # If `main.c` or `helper.h` has changed since the last time `main.o` was built,
-# `make` will run the recipe. The `-c` flag tells GCC to COMPILE ONLY, creating
+# `make` will run the recipe. The `-c` flag tells the compiler to COMPILE ONLY, creating
 # an "object file" (`.o`) without linking.
 main.o: main.c helper.h
 	$(CC) $(CFLAGS) -c main.c
@@ -407,7 +407,7 @@ That is the power of `make`.
 - **Source files** (`.c`) define the actual function implementations.
 - The `#include "header.h"` directive (with quotes) includes your own headers.
 - A **Makefile** automates the compile-and-link process so you do not have to type
-  long `gcc` commands by hand.
+  long `cc` commands by hand.
 - `make` only re-compiles files that have changed, saving time on large projects.
 - Use `make clean` to remove generated build artifacts.
 

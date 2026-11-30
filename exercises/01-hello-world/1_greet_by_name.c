@@ -25,6 +25,6 @@ int main(void)
  * If you change the message and run the old executable, you still see the
  * old message. Compile again after every change:
  *
- *   gcc -Wall -Wextra -std=c17 -o 1_greet_by_name 1_greet_by_name.c
+ *   cc -Wall -Wextra -std=c17 -o 1_greet_by_name 1_greet_by_name.c
  *   ./1_greet_by_name
  */

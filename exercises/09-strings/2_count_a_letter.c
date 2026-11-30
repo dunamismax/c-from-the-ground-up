@@ -41,6 +41,6 @@ int main(void)
  *   if (message[i] == 's' || message[i] == 'S')
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_count_a_letter 2_count_a_letter.c
+ *   cc -Wall -Wextra -std=c17 -o 2_count_a_letter 2_count_a_letter.c
  *   ./2_count_a_letter
  */

@@ -28,7 +28,7 @@
  * 3. `helper.c` (Source file): This file *defines* the `say_hello_from_helper`
  *    function, providing the actual code for it.
  *
- * 4. `Makefile`: This is the instruction manual for the compiler. It tells `gcc`
+ * 4. `Makefile`: This is the instruction manual for the compiler. It tells `cc`
  *    how to compile `main.c` and `helper.c` separately into "object files",
  *    and then how to "link" them together into a single, final executable.
  */
@@ -65,7 +65,7 @@ int main(void)
  * |                                 - COMPILATION -                                   |
  * =====================================================================================
  *
- * NOTE: Do NOT compile this file directly with a simple `gcc` command.
+ * NOTE: Do NOT compile this file directly with a simple `cc` command.
  *
  * This is a multi-file project. To compile and run it, you must use the
  * `make` utility with the provided `Makefile`.

@@ -71,6 +71,6 @@ int main(void)
  * flag, which is why every lesson lists its prototypes.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_definition_order 3_definition_order.c
+ *   cc -Wall -Wextra -std=c17 -o 3_definition_order 3_definition_order.c
  *   ./3_definition_order
  */

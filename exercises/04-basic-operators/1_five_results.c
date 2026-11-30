@@ -59,6 +59,6 @@ int main(void)
  * - 7 and 0: the program explains instead of crashing.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_five_results 1_five_results.c
+ *   cc -Wall -Wextra -std=c17 -o 1_five_results 1_five_results.c
  *   ./1_five_results
  */

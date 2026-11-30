@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4 and R5 are done, R6 and R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R6](#r6-documentation) (documentation), then R7. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4, R5 and R6 are done, R7 is not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R7](#r7-curriculum-improvements-no-new-lessons) (curriculum improvements). Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
 | **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
 | **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections) and R5 (checks and CI): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections), R5 (checks and CI) and R6 (documentation): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -48,7 +48,7 @@ as a record; it is not planned.
 | [R3. Site interface corrections](#r3-site-interface-corrections) | Done in code; not deployed |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Done |
 | [R5. Checks and CI](#r5-checks-and-ci) | Done |
-| [R6. Documentation](#r6-documentation) | Not started |
+| [R6. Documentation](#r6-documentation) | Done |
 | [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Not started |
 | [W0. Inputs from the maintainer](#w0-inputs-from-the-maintainer-agents-ask-do-not-block-on-these) | Done, except the optional OAuth app |
 | [W1. Scaffold the app](#w1-scaffold-the-app) | Done |
@@ -705,8 +705,9 @@ job run for the first time on GitHub after this push.
       Done 2026-11-30, all three: `deploy.yml` runs on `workflow_run` of
       `verify` on main, deploys only when it succeeded, checks out the
       commit it verified (`head_sha`), runs the link check, and never
-      cancels a deployment in progress. `actionlint` passes; the first
-      real run is the push of this change.
+      cancels a deployment in progress. `actionlint` passes. First real
+      run: the push of `2cbaab1`, whose deploy ran from `workflow_run` and
+      succeeded.
 - [x] **R5.6 Workflow hygiene.** Read: only `pnpm/action-setup` is pinned
       to a commit; `taiki-e/install-action@v2` and the `actions/*@vN` steps
       follow tags that can move. No job has `timeout-minutes`, and
@@ -734,6 +735,7 @@ job run for the first time on GitHub after this push.
       `--prod` found nothing to check. Today it passes: three moderate
       advisories, all in build-time tools (drizzle-kit's esbuild dev
       server, satori's fflate, a postcss parser), none in the server.
+      First run on GitHub (by hand, 2026-11-30): passed.
 - [x] **R5.8 Stale comment in the `Makefile`** (lines 78-81): it says CI
       runs GCC's analyzer "without failing the build while it proves
       itself". The step has been blocking since 2026-11-20.
@@ -744,9 +746,11 @@ job run for the first time on GitHub after this push.
 
 #### R6. Documentation
 
-**Status:** not started.
+**Status:** done 2026-11-30. Two things in `SECURITY.md` and
+`CONTRIBUTING.md` wait on the maintainer (steps 4 and 5 under "Needs the
+maintainer"); both files work as they are.
 
-- [ ] **R6.1 Glossary entries that cite the wrong lesson** (`src/glossary.md`).
+- [x] **R6.1 Glossary entries that cite the wrong lesson** (`src/glossary.md`).
       Read: "Conditional statement" (line 41) lists `switch` and cites
       lesson 5, which has no `switch` (lesson 16 is its first use; see
       R7.1); "Buffer" (line 28) cites lesson 6 with an `fgets` example, and
@@ -755,7 +759,16 @@ job run for the first time on GitHub after this push.
       131) cites lesson 30 and says "Lessons 26-30 use it", when lesson 26
       is the first and 27 and 28 are plain ISO C. Fix each against the
       lessons, then read the other entries the same way.
-- [ ] **R6.2 The setup page overstates which lessons need POSIX or
+      Done 2026-11-30. The four: Conditional statement no longer lists
+      `switch` (R7.1 gives it its own entry); Buffer cites lesson 9, where
+      `fgets` first fills a `char` array; Cast cites lesson 4; POSIX cites
+      lesson 26, the first lesson that uses it, and names 26, 29 and 30.
+      Then a script compared every entry with the lesson it cites and with
+      where its term first appears in UPPERCASE: Edge case moved from
+      lesson 38 to 16, where EDGE CASE is introduced. The other entries it
+      flagged use the word in passing earlier (such as "function" in
+      lesson 1) and cite the lesson that teaches it.
+- [x] **R6.2 The setup page overstates which lessons need POSIX or
       ncurses.** Read: `src/setup.md:16-19` and
       `site/src/routes/setup/+page.svelte:64` say "Lessons 26 to 35"; the
       lessons that need them are 26, 29 and 30 (POSIX) and 33 and 35
@@ -763,7 +776,14 @@ job run for the first time on GitHub after this push.
       list from `metadata.ts` so it cannot drift. Also add `git` to the
       apt, dnf and pacman lines in both: the page tells the reader to
       `git clone` further down.
-- [ ] **R6.3 `gcc` in the lessons, `cc` everywhere else.** Reproduced by
+      Done 2026-11-30. The site's setup page takes both lists from
+      `lessonsOnPlatform()` in `metadata.ts`; `src/setup.md` is static, so
+      a spec in `metadata.spec.ts` fails if its sentences disagree with the
+      metadata (it failed against the old text). An e2e test checks the
+      site page's lists and the `git` in the apt line. `git` is in the
+      apt, dnf and pacman commands in both. (macOS gets `git` with the
+      command line tools; WSL follows the apt steps.)
+- [x] **R6.3 `gcc` in the lessons, `cc` everywhere else.** Reproduced by
       counting: 37 of the 40 lesson files and all 27 solutions give their
       compile command as `gcc ...`, and lesson 1 says "we will use GCC";
       the chapters' run sections, the site's generated commands
@@ -773,7 +793,15 @@ job run for the first time on GitHub after this push.
       have lesson 1 explain that `cc` is the system's C compiler (GCC on
       Linux, Clang on macOS), then `make sync`. Comments only; record the
       choice in the Decision log.
-- [ ] **R6.4 Community files.** `README.md:183-185` sends contributors to
+      Done 2026-11-30 in 66 files: every `gcc ...` command in a comment is
+      `cc ...`, "Use the GCC compiler" is "Use the C compiler, `cc`,", and
+      lesson 1 explains that `cc` is GCC on most Linux systems and Clang on
+      macOS. Lesson 31's Makefile says `CC = cc` (its comments say `cc` and
+      "the compiler"), and chapters 15 and 31's prose follow. Sentences
+      about GCC itself stay (the exercise showing GCC's error message,
+      `-Wsequence-point` in GCC, where ASan runs). No code changed; the
+      smoke check and `make check-format` pass.
+- [x] **R6.4 Community files.** `README.md:183-185` sends contributors to
       AGENTS.md, whose rules (commit to `main`, no pull requests) are for
       the maintainer's own sessions. Add `CONTRIBUTING.md` (how to report
       a wrong lesson, how to run `make verify`, and the pull-request
@@ -781,6 +809,14 @@ job run for the first time on GitHub after this push.
       problem with the site privately) and two issue forms under
       `.github/ISSUE_TEMPLATE/` (a lesson correction; a site bug). Point
       the README at them.
+      Done 2026-11-30 with the default for pull requests (issues for
+      anything, small pull requests for corrections). `CONTRIBUTING.md`
+      says AGENTS.md's commit-to-`main` rules are not for outside
+      contributors. `SECURITY.md` points at GitHub's private vulnerability
+      reporting, which is still off (step 4), and until then asks for a
+      detail-free issue so the maintainer can offer a private channel.
+      The issue forms use the existing `bug` label, as new labels are a
+      repository setting.
 - **Done when:** the glossary, the setup pages and the lessons agree with
   each other, and an outside contributor is told what to do in a file
   written for them.
@@ -1564,6 +1600,16 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: choices made while doing R6.**
+  - **`cc` is the compiler's name in every lesson** (R6.3), as it already
+    was in the chapters, the site and the setup guide. On macOS `gcc` is
+    Clang, so `cc` is the honest name, and lesson 1 explains it.
+  - **Pull requests: the default** from "Needs the maintainer" step 5 is
+    written into `CONTRIBUTING.md` (issues for anything, small pull
+    requests for corrections) until the maintainer says otherwise.
+  - **Glossary entries cite the lesson that introduces the term,** which
+    for POSIX is the first lesson that needs it (26), since the term has
+    no UPPERCASE introduction.
 - **2026-11-30: choices made while doing R5.**
   - **The book deploys after `verify`, from the commit it verified,** via
     `workflow_run`. A manual run still publishes main as it is.
@@ -1769,6 +1815,14 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R6, documentation (details under each item). Five
+  glossary citations fixed after a scripted check of every entry; the
+  setup pages name the lessons that really need POSIX (26, 29, 30) and
+  ncurses (33, 35), from the metadata on the site and checked by a spec
+  for the book, and install `git`; every lesson and solution says `cc`;
+  `CONTRIBUTING.md`, `SECURITY.md` and two issue forms for outside
+  contributors, linked from the README. Checked with
+  `make verify GCC=gcc-16` and the setup e2e tests.
 - **2026-11-30:** R5, checks and CI (details under each item). The
   sanitizer check fails, rather than skips, when lesson 26's server dies
   at startup (shown with a planted bug the old script passed); lesson 31

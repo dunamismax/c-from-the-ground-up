@@ -76,6 +76,6 @@ int main(void)
  * one you will reuse in Lesson 8 to find the largest value in an array.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_largest_of_three 3_largest_of_three.c
+ *   cc -Wall -Wextra -std=c17 -o 3_largest_of_three 3_largest_of_three.c
  *   ./3_largest_of_three
  */

@@ -65,6 +65,6 @@ int main(void)
  * (`size_t` is the unsigned type `strlen` returns. `%zu` prints it.)
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_room_to_append 3_room_to_append.c
+ *   cc -Wall -Wextra -std=c17 -o 3_room_to_append 3_room_to_append.c
  *   ./3_room_to_append
  */

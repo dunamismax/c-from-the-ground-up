@@ -92,6 +92,14 @@ const TABLE: Record<number, MetaEntry> = {
 	}
 };
 
+/** The lessons that need more than portable C, in order (for the setup guides). */
+export function lessonsOnPlatform(platform: Exclude<Platform, 'portable'>): number[] {
+	return Object.entries(TABLE)
+		.filter(([, entry]) => entry.platform === platform)
+		.map(([lesson]) => Number(lesson))
+		.sort((a, b) => a - b);
+}
+
 /** Every lesson's declared libraries, for the smoke-check agreement test. */
 export function declaredLibraries(lesson: number): Library[] {
 	return TABLE[lesson]?.libraries ?? [];

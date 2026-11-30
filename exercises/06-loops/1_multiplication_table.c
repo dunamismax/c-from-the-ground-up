@@ -41,6 +41,6 @@ int main(void)
  * last lines of the output: they should be "1 x" and "10 x".
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_multiplication_table 1_multiplication_table.c
+ *   cc -Wall -Wextra -std=c17 -o 1_multiplication_table 1_multiplication_table.c
  *   ./1_multiplication_table
  */

@@ -211,9 +211,9 @@ WINDOW *draw_ui(void)
  *
  * 1. Open a terminal or command prompt.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler, adding the `-lncurses` flag AT THE END:
+ * 3. Use the C compiler, `cc`, adding the `-lncurses` flag AT THE END:
  *
- *    `gcc -Wall -Wextra -std=c17 -o 33_advanced_terminal_ui 33_advanced_terminal_ui.c -lncurses`
+ *    `cc -Wall -Wextra -std=c17 -o 33_advanced_terminal_ui 33_advanced_terminal_ui.c -lncurses`
  *
  * THE -lncurses FLAG
  * This is the crucial part. `-l` tells the linker to look for a library, and

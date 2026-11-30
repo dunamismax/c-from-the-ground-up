@@ -59,6 +59,6 @@ int main(void)
  * Decide what you want 0 and 10 to print, then check that they do.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_temperature 1_temperature.c
+ *   cc -Wall -Wextra -std=c17 -o 1_temperature 1_temperature.c
  *   ./1_temperature
  */

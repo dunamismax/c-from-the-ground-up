@@ -580,8 +580,8 @@ void delete_line(int line_number)
  *
  * 1. Open a terminal or command prompt.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler to create an executable file:
- *    `gcc -Wall -Wextra -std=c17 -o 25_simple_text_editor 25_simple_text_editor.c`
+ * 3. Use the C compiler, `cc`, to create an executable file:
+ *    `cc -Wall -Wextra -std=c17 -o 25_simple_text_editor 25_simple_text_editor.c`
  *
  * 4. Run the executable with a file name:
  *    - On Linux/macOS:   `./25_simple_text_editor my_document.txt`

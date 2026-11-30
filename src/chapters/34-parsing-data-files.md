@@ -360,7 +360,7 @@ void print_user(const User *user)
  *
  * 2. COMPILE THE C FILE:
  *    Open a terminal and navigate to the directory.
- *    `gcc -Wall -Wextra -std=c17 -o 34_parsing_data_files 34_parsing_data_files.c`
+ *    `cc -Wall -Wextra -std=c17 -o 34_parsing_data_files 34_parsing_data_files.c`
  *
  * 3. RUN THE EXECUTABLE:
  *    You must provide the name of the data file as a command-line argument.

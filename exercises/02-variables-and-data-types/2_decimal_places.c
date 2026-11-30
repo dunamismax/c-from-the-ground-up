@@ -41,6 +41,6 @@ int main(void)
  * too.)
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_decimal_places 2_decimal_places.c
+ *   cc -Wall -Wextra -std=c17 -o 2_decimal_places 2_decimal_places.c
  *   ./2_decimal_places
  */

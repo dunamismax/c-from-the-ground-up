@@ -53,6 +53,6 @@ int main(void)
  * `if` catches both failures, and why you see the same message.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_what_scanf_returns 2_what_scanf_returns.c
+ *   cc -Wall -Wextra -std=c17 -o 2_what_scanf_returns 2_what_scanf_returns.c
  *   ./2_what_scanf_returns
  */

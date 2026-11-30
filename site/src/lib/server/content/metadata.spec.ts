@@ -2,7 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Library } from '#lib/content/types.js';
-import { compileCommand, declaredLibraries, lessonCommands, lessonMeta } from './metadata.js';
+import { joinList } from '#lib/text.js';
+import {
+	compileCommand,
+	declaredLibraries,
+	lessonCommands,
+	lessonMeta,
+	lessonsOnPlatform
+} from './metadata.js';
 import { courseRoot } from './paths.js';
 
 const root = courseRoot();
@@ -120,5 +127,19 @@ describe('lesson metadata', () => {
 
 	it('rejects a lesson with several C files and no program list', () => {
 		expect(() => lessonMeta(99, ['a.c', 'b.c'])).toThrow(/list its programs/);
+	});
+});
+
+describe('the setup guides', () => {
+	it('name the lessons that need POSIX or ncurses, as the metadata does', () => {
+		const posix = joinList(lessonsOnPlatform('posix').map(String));
+		const ncurses = joinList(lessonsOnPlatform('ncurses').map(String));
+		expect(posix).toBe('26, 29 and 30');
+		expect(ncurses).toBe('33 and 35');
+		// The book's setup chapter is static Markdown; the site's page reads
+		// the metadata itself.
+		const book = readFileSync(path.join(root, 'src/setup.md'), 'utf8').replace(/\s+/g, ' ');
+		expect(book).toContain(`Lessons ${posix} use POSIX system calls`);
+		expect(book).toContain(`lessons ${ncurses} use the ncurses library`);
 	});
 });

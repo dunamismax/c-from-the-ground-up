@@ -276,8 +276,8 @@ int main(void)
  *
  * 1. Open a terminal. On Windows, use the Ubuntu terminal of WSL.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler to create an executable file:
- *    `gcc -Wall -Wextra -std=c17 -o 37_undefined_behavior 37_undefined_behavior.c`
+ * 3. Use the C compiler, `cc`, to create an executable file:
+ *    `cc -Wall -Wextra -std=c17 -o 37_undefined_behavior 37_undefined_behavior.c`
  * 4. Run the executable:
  *    - On Linux/macOS:   `./37_undefined_behavior`
  *    - On Windows (WSL): `./37_undefined_behavior`

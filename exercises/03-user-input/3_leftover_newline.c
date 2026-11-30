@@ -66,6 +66,6 @@ int main(void)
  * newline is thrown away and `scanf` waits for a real character.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_leftover_newline 3_leftover_newline.c
+ *   cc -Wall -Wextra -std=c17 -o 3_leftover_newline 3_leftover_newline.c
  *   ./3_leftover_newline
  */

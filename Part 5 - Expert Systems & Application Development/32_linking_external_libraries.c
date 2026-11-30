@@ -106,9 +106,9 @@ int main(void)
  *
  * 1. Open a terminal or command prompt.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler with a special flag to link the math library:
+ * 3. Use the C compiler, `cc`, with a special flag to link the math library:
  *
- *    `gcc -Wall -Wextra -std=c17 -o 32_linking_external_libraries 32_linking_external_libraries.c -lm`
+ *    `cc -Wall -Wextra -std=c17 -o 32_linking_external_libraries 32_linking_external_libraries.c -lm`
  *
  * THE -lm FLAG
  * This is the key to this lesson. The `-l` flag is used to tell the linker
@@ -119,7 +119,7 @@ int main(void)
  * after your source files.
  *
  * WHAT HAPPENS IF YOU FORGET `-lm`?
- * Try compiling with: `gcc ... -o output 32_linking_external_libraries.c`
+ * Try compiling with: `cc ... -o output 32_linking_external_libraries.c`
  * On Linux you will usually get an "undefined reference to `sqrt`" error (and
  * to `pow`, `sin`). This is the linker telling you, "I see you're calling a
  * function named `sqrt`, but I have no idea where its actual code is!" The

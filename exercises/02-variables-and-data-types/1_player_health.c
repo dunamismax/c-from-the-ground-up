@@ -26,6 +26,6 @@ int main(void)
 
 /*
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_player_health 1_player_health.c
+ *   cc -Wall -Wextra -std=c17 -o 1_player_health 1_player_health.c
  *   ./1_player_health
  */

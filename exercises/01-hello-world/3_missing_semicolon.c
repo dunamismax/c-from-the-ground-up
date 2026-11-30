@@ -49,6 +49,6 @@ int main(void)
  *   names looks fine, look at the end of the line BEFORE it.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_missing_semicolon 3_missing_semicolon.c
+ *   cc -Wall -Wextra -std=c17 -o 3_missing_semicolon 3_missing_semicolon.c
  *   ./3_missing_semicolon
  */

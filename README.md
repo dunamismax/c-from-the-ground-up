@@ -180,15 +180,20 @@ The `.c` files are the single source of truth for code. Each chapter in
 marker, and `make sync` copies the current file contents into the book. Edit
 the `.c` file, run `make sync`, then `make verify`.
 
-- [AGENTS.md](AGENTS.md) -- repository layout, conventions, and the workflow
-  for changing or adding lessons and working on the site (written for AI
-  agents, useful for humans too)
+- [CONTRIBUTING.md](CONTRIBUTING.md) -- how to report a mistake, send a
+  correction and run the checks; start here
+- [SECURITY.md](SECURITY.md) -- how to report a security problem with the site
+  privately
+- [AGENTS.md](AGENTS.md) -- repository layout and conventions in full, and the
+  maintainer's own workflow (written for AI agents, useful for humans too)
 - [BUILD.md](BUILD.md) -- how the course and the site were built, the
   decisions behind them, and what was left unbuilt
 - [CHANGELOG.md](CHANGELOG.md) -- the releases
 
 Found a mistake, or a comment that confused you? A wrong comment is a bug:
-please [open an issue](https://github.com/dunamismax/c-from-the-ground-up/issues).
+please [open an issue](https://github.com/dunamismax/c-from-the-ground-up/issues/new/choose).
+[CONTRIBUTING.md](CONTRIBUTING.md) says what to include, and when a pull
+request is welcome.
 
 ## Project status
 

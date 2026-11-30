@@ -25,20 +25,20 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **Bitwise operators**: Operators that work on the individual bits of integers: `&`, `|`, `^`, `~`, `<<` and `>>`. ([Lesson 21](chapters/21-bit-manipulation.md))
 - **Blocking call**: A function that waits until something happens, such as `accept()` waiting for a client to connect. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Breakpoint**: A place where a debugger pauses the program, such as the start of a function. ([Lesson 36](chapters/36-debugging.md))
-- **Buffer**: A block of memory that holds data on its way somewhere, such as a `char` array that `fgets` reads a line into. ([Lesson 6](chapters/06-loops.md))
+- **Buffer**: A block of memory that holds data on its way somewhere, such as a `char` array that `fgets` reads a line into. ([Lesson 9](chapters/09-strings.md))
 - **Buffer overflow**: Writing past the end of a buffer. It corrupts other memory and is a classic source of crashes and security holes. ([Lesson 9](chapters/09-strings.md))
 
 ## C
 
 - **Callback**: A function passed (as a function pointer) to another function, which calls it to do part of its work. ([Lesson 18](chapters/18-function-pointers.md))
-- **Cast**: An explicit conversion to another type, written `(type)value`, as in `(double)a / b`. ([Lesson 13](chapters/13-dynamic-memory-allocation.md))
+- **Cast**: An explicit conversion to another type, written `(type)value`, as in `(double)a / b`. ([Lesson 4](chapters/04-basic-operators.md))
 - **Character literal**: A single character in single quotes, such as `'A'`. Its type is `int`, and it fits in a `char`. ([Lesson 2](chapters/02-variables-and-data-types.md))
 - **Child process**: The new process that `fork()` creates. It starts as a copy of its parent. ([Lesson 29](chapters/29-tiny-shell.md))
 - **Client-server model**: A design where a server waits for requests and clients connect to it to make them. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Collision**: Two different keys hashing to the same bucket of a hash table. ([Lesson 28](chapters/28-hash-table.md))
 - **Compiler**: The program that translates C source code into machine code your computer can run. In this course it is `cc`: GCC or Clang. ([Lesson 1](chapters/01-hello-world.md))
 - **Conditional compilation**: Using `#if`, `#ifdef` and `#ifndef` to include or leave out code before compiling, for example debug output. ([Lesson 22](chapters/22-preprocessor-directives.md))
-- **Conditional statement**: Code that runs only when a condition is true: `if`, `else if`, `else` and `switch`. ([Lesson 5](chapters/05-conditional-statements.md))
+- **Conditional statement**: Code that runs only when a condition is true: `if`, `else if` and `else`. ([Lesson 5](chapters/05-conditional-statements.md))
 - **Critical section**: Code that touches shared data and must be run by only one thread at a time, usually guarded by a mutex. ([Lesson 30](chapters/30-multithreaded-file-analyzer.md))
 
 ## D
@@ -55,7 +55,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 ## E
 
-- **Edge case**: An input at the boundary of what code handles, such as an empty string or a value exactly at a limit. Bugs hide there, so tests should cover them. ([Lesson 38](chapters/38-testing.md))
+- **Edge case**: An input at the boundary of what code handles, such as an empty string or a value exactly at a limit. Bugs hide there, so code must handle them and tests should cover them. ([Lesson 16](chapters/16-simple-calculator.md))
 - **Enum**: A type made of named integer constants, such as `SUCCESS` and `FAILURE`, so code uses names instead of magic numbers. ([Lesson 23](chapters/23-unions-and-enums.md))
 - **EOF**: "End of file": the special negative value input functions return when there is no more input. Ctrl+D sends it from a terminal. ([Lesson 3](chapters/03-user-input.md))
 - **Escape sequence**: A backslash code inside a string or character literal for a character you cannot type directly, such as `\n` (newline). ([Lesson 1](chapters/01-hello-world.md))
@@ -131,7 +131,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **Pointer**: A variable that holds a memory address. `int *p` is a pointer to an `int`. ([Lesson 10](chapters/10-pointers.md))
 - **Pointer arithmetic**: Adding to or subtracting from a pointer to move between array elements: `p + 1` points at the next element. ([Lesson 11](chapters/11-pointers-and-arrays.md))
 - **Port**: A number that, with an IP address, identifies one program's network endpoint on a machine. ([Lesson 26](chapters/26-simple-sockets.md))
-- **POSIX**: The standard for Unix-like operating systems (Linux, macOS) that defines APIs such as `fork`, sockets and pthreads. Lessons 26-30 use it. ([Lesson 30](chapters/30-multithreaded-file-analyzer.md))
+- **POSIX**: The standard for Unix-like operating systems (Linux, macOS) that defines APIs such as `fork`, sockets and pthreads. Lessons 26, 29 and 30 use it; 27 and 28 are plain ISO C. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Preprocessor**: The first stage of compiling, which handles lines starting with `#`: includes, macros and conditional compilation. ([Lesson 22](chapters/22-preprocessor-directives.md))
 - **Preprocessor directive**: A line starting with `#`, such as `#include <stdio.h>`, handled by the preprocessor before compiling. ([Lesson 1](chapters/01-hello-world.md))
 - **Process**: A running program, with its own memory. `fork()` creates a new one. ([Lesson 29](chapters/29-tiny-shell.md))

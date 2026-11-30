@@ -159,6 +159,8 @@ scripts/sanitizer_check.sh                          runs the lessons under ASan/
 scripts/pty_run.py                                  runs an ncurses lesson in a pseudo-terminal with scripted keys
 scripts/fuzz_check.sh                               builds and runs the fuzz targets (`make fuzz`)
 CHANGELOG.md                                        release notes (v2.0.0 is the final release)
+CONTRIBUTING.md, SECURITY.md                        for outside contributors: reporting, pull requests, checks; private security reports
+.github/ISSUE_TEMPLATE/                             issue forms: lesson correction, site problem
 Makefile                                            maintainer entry points (not a lesson)
 .clang-format                                       lesson code style; `make format`, checked in CI
 .clangd                                             editor flags for the lessons (the smoke check's warnings)

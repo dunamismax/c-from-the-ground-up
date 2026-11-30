@@ -49,6 +49,6 @@ int main(void)
  * of the array into whatever memory comes next.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_count_characters 1_count_characters.c
+ *   cc -Wall -Wextra -std=c17 -o 1_count_characters 1_count_characters.c
  *   ./1_count_characters
  */

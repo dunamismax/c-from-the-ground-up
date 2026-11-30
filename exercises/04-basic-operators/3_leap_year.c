@@ -56,6 +56,6 @@ int main(void)
  * Add a fourth test of your own, such as 2023, which should give 0.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_leap_year 3_leap_year.c
+ *   cc -Wall -Wextra -std=c17 -o 3_leap_year 3_leap_year.c
  *   ./3_leap_year
  */

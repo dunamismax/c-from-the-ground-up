@@ -45,6 +45,6 @@ int main(void)
  * question, so it never calculates with a value the user did not give.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_age_this_year 1_age_this_year.c
+ *   cc -Wall -Wextra -std=c17 -o 1_age_this_year 1_age_this_year.c
  *   ./1_age_this_year
  */

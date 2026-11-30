@@ -247,7 +247,7 @@ int main(void)
  * 1. Open a terminal. On Windows, use the Ubuntu terminal of WSL.
  * 2. Navigate to the directory where you saved this file.
  * 3. Compile it with debug information:
- *    `gcc -g -O0 -Wall -Wextra -std=c17 -o 36_debugging 36_debugging.c`
+ *    `cc -g -O0 -Wall -Wextra -std=c17 -o 36_debugging 36_debugging.c`
  * 4. Run the executable:
  *    - On Linux/macOS:   `./36_debugging`
  *    - On Windows (WSL): `./36_debugging`

@@ -378,8 +378,8 @@ int main(void)
  *
  * 1. Open a terminal. On Windows, use the Ubuntu terminal of WSL.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler to create an executable file:
- *    `gcc -Wall -Wextra -std=c17 -o 38_testing 38_testing.c`
+ * 3. Use the C compiler, `cc`, to create an executable file:
+ *    `cc -Wall -Wextra -std=c17 -o 38_testing 38_testing.c`
  * 4. Run the executable and print its exit status:
  *    - On Linux/macOS:   `./38_testing; echo $?`
  *    - On Windows (WSL): `./38_testing; echo $?`

@@ -33,6 +33,6 @@ int main(void)
  * down.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_three_lines 2_three_lines.c
+ *   cc -Wall -Wextra -std=c17 -o 2_three_lines 2_three_lines.c
  *   ./2_three_lines
  */

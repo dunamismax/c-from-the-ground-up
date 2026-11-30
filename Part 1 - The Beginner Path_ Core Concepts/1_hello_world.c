@@ -19,8 +19,10 @@
  *
  * WHAT IS A COMPILER?
  * A COMPILER is a special program that translates the human-readable C code you
- * write into the machine code that your computer can execute. For this course,
- * we will use GCC (GNU Compiler Collection).
+ * write into the machine code that your computer can execute. This course calls
+ * it `cc`, the name every Unix-like system gives its C compiler: on most Linux
+ * systems that is GCC (the GNU Compiler Collection), and on macOS it is Clang.
+ * Both compile every lesson the same way.
  */
 
 // --- Part 1: Preprocessor Directives ---
@@ -99,9 +101,9 @@ int main(void)
  * 1. Open a terminal. On Windows, use the Ubuntu terminal of WSL (the Windows
  *    Subsystem for Linux), which is how this course runs on Windows.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler to translate this source code into an executable program.
+ * 3. Use the C compiler, `cc`, to translate this source code into an executable program.
  *    The command below does the following:
- *    - `gcc`: Invokes the compiler.
+ *    - `cc`: Invokes the compiler (GCC or Clang, whichever your system has).
  *    - `-Wall -Wextra`: Enables all and extra warning flags to catch potential errors.
  *    - `-std=c17`: Asks for the C17 standard of the language. C has been revised
  *      several times (C89, C99, C11, C17, C23); C17 is supported by every current
@@ -109,7 +111,7 @@ int main(void)
  *    - `-o 1_hello_world`: Specifies the output file name should be `1_hello_world`.
  *    - `1_hello_world.c`: Specifies the input source file to compile.
  *
- *    `gcc -Wall -Wextra -std=c17 -o 1_hello_world 1_hello_world.c`
+ *    `cc -Wall -Wextra -std=c17 -o 1_hello_world 1_hello_world.c`
  *
  * 4. Run the newly created executable:
  *    - On Linux/macOS:   `./1_hello_world`

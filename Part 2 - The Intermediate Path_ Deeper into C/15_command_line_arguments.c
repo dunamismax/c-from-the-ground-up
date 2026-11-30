@@ -16,10 +16,10 @@
  *
  * You've already been using command-line arguments without even realizing it!
  * When you compile a program like this:
- * `gcc -o my_program my_program.c`
+ * `cc -o my_program my_program.c`
  *
  * The strings `-o`, `my_program`, and `my_program.c` are all command-line
- * arguments passed to the `gcc` program. They tell `gcc` what to do.
+ * arguments passed to the `cc` program. They tell `cc` what to do.
  *
  * This is an incredibly powerful way to make your programs flexible and
  * scriptable. Instead of prompting the user for input with `scanf`, you can
@@ -154,8 +154,8 @@ int main(int argc, char *argv[])
  *
  * 1. Open a terminal or command prompt.
  * 2. Navigate to the directory where you saved this file.
- * 3. Use the GCC compiler to create an executable file:
- *    `gcc -Wall -Wextra -std=c17 -o 15_command_line_arguments 15_command_line_arguments.c`
+ * 3. Use the C compiler, `cc`, to create an executable file:
+ *    `cc -Wall -Wextra -std=c17 -o 15_command_line_arguments 15_command_line_arguments.c`
  *
  * 4. Run the executable WITH DIFFERENT ARGUMENTS to see what happens:
  *

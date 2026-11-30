@@ -13,10 +13,9 @@ run your first program from a terminal. The same guide is on the site at
 - A **text editor** for reading and changing the code. Any editor works; VS
   Code is a good free choice.
 
-Lessons 1 to 25 and 36 to 38 are portable C and run anywhere. Lessons 26 to
-35 use POSIX
-system calls or the ncurses library, so they need macOS, Linux, or Linux inside
-Windows (WSL). The instructions below set all of that up.
+Most lessons are portable C and run anywhere. Lessons 26, 29 and 30 use POSIX
+system calls and lessons 33 and 35 use the ncurses library, so those need macOS,
+Linux, or Linux inside Windows (WSL). The instructions below set all of that up.
 
 ## macOS
 
@@ -39,25 +38,26 @@ with either.
 
 ## Linux
 
-Install the compiler, `make` and the ncurses headers with your package manager.
+Install the compiler, `make`, the ncurses headers and `git` (to get the lesson
+files) with your package manager.
 
 Debian, Ubuntu and Linux Mint:
 
 ```sh
 sudo apt update
-sudo apt install build-essential libncurses-dev
+sudo apt install build-essential libncurses-dev git
 ```
 
 Fedora:
 
 ```sh
-sudo dnf install gcc make ncurses-devel
+sudo dnf install gcc make ncurses-devel git
 ```
 
 Arch Linux:
 
 ```sh
-sudo pacman -S base-devel ncurses
+sudo pacman -S base-devel ncurses git
 ```
 
 Then check that the compiler answers:

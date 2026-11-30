@@ -41,6 +41,6 @@ int main(void)
  * character with code 55, the second is the integer seven.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_character_codes 3_character_codes.c
+ *   cc -Wall -Wextra -std=c17 -o 3_character_codes 3_character_codes.c
  *   ./3_character_codes
  */

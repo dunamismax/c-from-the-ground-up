@@ -41,6 +41,6 @@ int square(int n)
  * 20 you change only the loop; to print cubes you change only the function.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_square 1_square.c
+ *   cc -Wall -Wextra -std=c17 -o 1_square 1_square.c
  *   ./1_square
  */

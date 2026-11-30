@@ -75,6 +75,6 @@ int main(void)
  * Test both: type `seven`, then press Ctrl+D on a later run.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 3_guessing_game 3_guessing_game.c
+ *   cc -Wall -Wextra -std=c17 -o 3_guessing_game 3_guessing_game.c
  *   ./3_guessing_game
  */

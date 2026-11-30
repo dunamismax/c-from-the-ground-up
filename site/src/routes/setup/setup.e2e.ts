@@ -21,3 +21,14 @@ test('every command on the setup page has a copy button that copies it', async (
 		'xcode-select --install\n'
 	);
 });
+
+test('the setup page names the lessons that need POSIX or ncurses, and installs git', async ({
+	page
+}) => {
+	await page.goto('/setup');
+	await expect(page.getByText('Lessons 26, 29 and 30 use POSIX system calls')).toBeVisible();
+	await expect(page.getByText('lessons 33 and 35 use the ncurses library')).toBeVisible();
+	await expect(page.locator('pre', { hasText: 'sudo apt install' })).toContainText(
+		'libncurses-dev git'
+	);
+});

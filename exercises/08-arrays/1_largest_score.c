@@ -44,6 +44,6 @@ int main(void)
  * from an element of the array is always right.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 1_largest_score 1_largest_score.c
+ *   cc -Wall -Wextra -std=c17 -o 1_largest_score 1_largest_score.c
  *   ./1_largest_score
  */

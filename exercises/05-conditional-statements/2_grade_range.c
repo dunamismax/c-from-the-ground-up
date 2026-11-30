@@ -64,6 +64,6 @@ int main(void)
  * are what let 0 and 100 through.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_grade_range 2_grade_range.c
+ *   cc -Wall -Wextra -std=c17 -o 2_grade_range 2_grade_range.c
  *   ./2_grade_range
  */

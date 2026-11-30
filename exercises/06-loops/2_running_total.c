@@ -66,6 +66,6 @@ int main(void)
  * - 5, then Ctrl+D prints 5.
  *
  * HOW TO COMPILE AND RUN:
- *   gcc -Wall -Wextra -std=c17 -o 2_running_total 2_running_total.c
+ *   cc -Wall -Wextra -std=c17 -o 2_running_total 2_running_total.c
  *   ./2_running_total
  */
