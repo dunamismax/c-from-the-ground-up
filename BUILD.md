@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R4](#r4-lesson-corrections) (lesson corrections), then R5-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4 is done, R5-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R5](#r5-checks-and-ci) (checks and CI), then R6 and R7. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
 | **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
 | **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed: `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, and R4 (lesson corrections): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -46,7 +46,7 @@ as a record; it is not planned.
 | [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done and applied on the server; R1.7 needs a decision |
 | [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done in code; not deployed |
 | [R3. Site interface corrections](#r3-site-interface-corrections) | Done in code; not deployed |
-| [R4. Lesson corrections](#r4-lesson-corrections) | Not started |
+| [R4. Lesson corrections](#r4-lesson-corrections) | Done |
 | [R5. Checks and CI](#r5-checks-and-ci) | Not started |
 | [R6. Documentation](#r6-documentation) | Not started |
 | [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Not started |
@@ -512,10 +512,12 @@ changed, was checked against `node build` at phone width in both themes.
 
 #### R4. Lesson corrections
 
-**Status:** not started. Priority 1 in AGENTS.md: a lesson that does
-something other than what its comments say is a bug.
+**Status:** done 2026-11-30. `make verify GCC=gcc-16`, `make smoke-linux`
+(GCC and Clang) and `make sanitize-linux` (209 runs, MemorySanitizer
+included) pass. The lessons reach the site with its next deploy and the
+book with the next push.
 
-- [ ] **R4.1 Lesson 17 drops the last record of a file with no final
+- [x] **R4.1 Lesson 17 drops the last record of a file with no final
       newline.** Reproduced: with `students.db` holding
       `1,Ann,3.00\n2,Bob,3.50` (no `\n` at the end), "Load" prints
       "Successfully loaded 1 record(s)" and "Skipped 1 invalid record(s)".
@@ -523,19 +525,32 @@ something other than what its comments say is a bug.
       as too long; lessons 34 and 35 check `feof(stream)` first. Do the
       same here. Check: that file in `run_student_record_checks`, expecting
       2 records.
-- [ ] **R4.2 Lesson 17 accepts `nan` as a GPA.** Reproduced: entering `nan`
+      Done 2026-11-30: a line without `\n` is complete when `feof` is true;
+      the reader also stops at once when `feof` or `ferror` is already set
+      (clang-tidy's `unix.Stream` flagged reading again after the end, once
+      R4.9 removed what had hidden that path). The lesson explains both
+      functions where they first appear; chapter 17's prose and the
+      glossary have them. The new check failed on the old lesson ("loaded
+      1", "Skipped 1").
+- [x] **R4.2 Lesson 17 accepts `nan` as a GPA.** Reproduced: entering `nan`
       prints "Student added successfully." and saves `42,Jane Doe,nan`.
       `strtod` parses it, and `gpa < 0.0 || gpa > 4.0` is false for a NaN.
       Write the range check so a NaN fails it (`!(gpa >= 0.0 && gpa <=
       4.0)`), in the interactive path and in `parse_student_record` (line
       319), with a comment saying why it is written that way. Check: `nan`
       and `inf` in `run_student_record_checks`.
-- [ ] **R4.3 Lesson 17 dead code.** Read: `clear_input_buffer` is declared
+      Done 2026-11-30, in both places, with NOT A NUMBER explained in the
+      lesson, the chapter prose and the glossary. The check types `nan`,
+      `NAN`, `inf` and `-inf` and loads a file with `nan` and `inf` GPAs;
+      the old lesson added the `nan` record.
+- [x] **R4.3 Lesson 17 dead code.** Read: `clear_input_buffer` is declared
       (line 67) and defined (line 152) and never called; and the
       `strchr(first_comma + 1, ',')` test at line 309 cannot be true,
       because line 295 already rejected a third comma and the second one
       is now a `\0`. Remove both and any prose in chapter 17 about them.
-- [ ] **R4.4 Lesson 25 uses `strtol` without checking `errno`.** Read:
+      Done 2026-11-30; the chapter prose mentioned neither. Nothing can
+      fail first for dead code: the smoke check and `make tidy` pass.
+- [x] **R4.4 Lesson 25 uses `strtol` without checking `errno`.** Read:
       `parse_line_number` (lines 218-231) relies on `value > INT_MAX` to
       catch overflow. That works where `long` is 64 bits; on a 32-bit
       system (a 32-bit Raspberry Pi OS, for one) an overflowing input
@@ -545,21 +560,35 @@ something other than what its comments say is a bug.
       comment cites, gets away without it only because its own range is
       small.) No failing-first check is possible on a 64-bit host;
       `run_text_editor_check` must still pass.
-- [ ] **R4.5 Lesson 28: use-after-free when a key is updated with its own
+      Done 2026-11-30: `errno = 0` before `strtol` and `errno == ERANGE`
+      in the test, with a comment on why `value > INT_MAX` alone fails
+      where `long` is 32 bits. Shown on real 32-bit Linux after all
+      (`i386/debian:stable-slim` in Docker, `long` 32 bits, GCC): typing
+      `d 99999999999`, the old lesson parsed it as a number and only
+      complained that the line did not exist; the new one answers
+      "'99999999999' is not a valid line number". `run_text_editor_check`
+      passes.
+- [x] **R4.5 Lesson 28: use-after-free when a key is updated with its own
       value.** Reproduced under AddressSanitizer:
       `ht_insert(ht, "name", ht_search(ht, "name"))` reports
       heap-use-after-free in `copy_string`, called from `ht_insert` line
       218, because line 217 frees the old value before copying the new
       one. Copy first, then free, and say why in the comment. Check: that
       call as a new case in `tests/test_hash_table.c`.
-- [ ] **R4.6 Lesson 29's example does not print what a reader expects.**
+      Done 2026-11-30. The new case reproduced the heap-use-after-free
+      under ASan against the old lesson and passes now (12 checks).
+- [x] **R4.6 Lesson 29's example does not print what a reader expects.**
       Reproduced: `echo "Hello from my own shell!"` (line 219, and chapter
       29's synced listing) prints the quote marks, because the lesson's
       `strtok` parser splits on spaces and knows nothing about quoting.
       Keep the example and say so (it is a good one-line lesson in what a
       real shell does for you), or drop the quotes. Add the command to
       `run_tiny_shell_check`.
-- [ ] **R4.7 Lesson 35's status line keeps old characters.** Read:
+      Done 2026-11-30: kept, with a comment under the example and a
+      paragraph in chapter 29's prose on what quoting is and that TinyShell
+      does not do it. The smoke check runs the command and expects the
+      quote marks in the output, as the comment now says.
+- [x] **R4.7 Lesson 35's status line keeps old characters.** Read:
       `ui_draw` (lines 744-748) redraws the status window without
       `werase`, though it erases the input and main windows just below, so
       going from room 10 to room 1 leaves "Room 10" on screen. The sample
@@ -567,7 +596,11 @@ something other than what its comments say is a bug.
       it. Add `werase(game->status_win)`. Check, if the pseudo-terminal log
       allows a reliable assertion: a map with rooms 10 and 1 in the
       sanitizer check's terminal run; otherwise say so in the Done log.
-- [ ] **R4.8 Lesson 26's server cannot be restarted at once, and prints
+      Done 2026-11-30 without a new check: the pseudo-terminal log is raw
+      ncurses output, which redraws only changed cells, so "a 0 is left
+      over" has no stable byte pattern to assert on. Lesson 35 still runs
+      in the pseudo-terminal under the sanitizers.
+- [x] **R4.8 Lesson 26's server cannot be restarted at once, and prints
       addresses with `inet_ntoa`.** Read: there is no `SO_REUSEADDR`, so a
       learner who stops the server and starts it again right after a
       client connected gets "Address already in use"; and line 158 uses
@@ -577,7 +610,13 @@ something other than what its comments say is a bug.
       `inet_ntop`. Update chapter 26's prose and the glossary. Check: the
       smoke check's socket test starts the server twice in a row on one
       port (run it with `make smoke-linux`, where the wait is real).
-- [ ] **R4.9 Turn `clang-analyzer-security.ArrayBound` back on.** Read:
+      Done 2026-11-30. The restart check failed on the old server on macOS
+      too ("Bind failed: Address already in use") and passes on macOS and
+      under `make smoke-linux` (GCC and Clang). It also checks the address
+      printed is `127.0.0.1`. Chapter 26's server prose shows the
+      `setsockopt` line and explains `inet_ntop`; the glossary has
+      `SO_REUSEADDR`, TIME_WAIT and `inet_ntop()`/`inet_pton()`.
+- [x] **R4.9 Turn `clang-analyzer-security.ArrayBound` back on.** Read:
       `.clang-tidy` switches the check off for every file because of one
       idiom, an index taken from `strcspn`, in three places: lesson 17
       line 172, lesson 25 line 110 and lesson 35 line 159. Lessons 25 and
@@ -586,6 +625,14 @@ something other than what its comments say is a bug.
       clang-tidy 23. If it still reports something that is not a bug, keep
       the exclusion and correct the comment to say what really needs it.
       Do this after R4.1, which changes the same function in lesson 17.
+      Done 2026-11-30, keeping the exclusion. With the check on, clang-tidy
+      23 reported lessons 17 and 35 (the `strcspn` index; lesson 25's was
+      not reported) and lesson 30's `file_buffer[chunk_start - 1]`, which
+      is in bounds (`chunk_start` is at most 3/4 of the file size and the
+      code checks `chunk_start > 0`). Lessons 17 and 35 now find the
+      newline with `strchr`; lesson 25's one-line `strcspn` stays, as it is
+      not reported. `.clang-tidy` keeps the check off, and its comment now
+      names lesson 30's index as the reason.
 - **Done when:** each lesson does what its comments say, the new checks fail
   against the old lessons, and `make verify`, `make smoke-linux` and
   `make sanitize-linux` pass.
@@ -1473,6 +1520,17 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: choices made while doing R4.**
+  - **`clang-analyzer-security.ArrayBound` stays off.** Turning it on
+    reported an in-bounds index in lesson 30 that no plain rewrite avoids;
+    the `.clang-tidy` comment now gives that as the reason. Lessons 17 and
+    35 use `strchr` for the newline anyway.
+  - **Lesson 17's line reader stops when `feof` or `ferror` is set,**
+    because with ArrayBound's findings gone `unix.Stream` saw the path that
+    reads again after the end. The behaviour is the same (`fgets` would
+    return NULL); the lesson now says why.
+  - **Lesson 29 keeps its quoted `echo` example** and explains it, rather
+    than dropping the quotes: it shows what a real shell does.
 - **2026-11-30: choices made while doing R3.**
   - **The setup page is indexed from its own HTML.** `/setup` is a Svelte
     page, not `src/setup.md`, so the search index fetches it while
@@ -1659,6 +1717,19 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R4, lesson corrections (details under each item).
+  Lesson 17 keeps the last record of a file with no final newline, rejects
+  `nan` and `inf` GPAs and loses its dead code; lesson 25 checks `ERANGE`
+  (shown on 32-bit Linux); lesson 28 copies before it frees when a key is
+  updated with its own value; lesson 29 explains why its `echo` example
+  prints quote marks; lesson 35 erases its status line; lesson 26's server
+  can be restarted at once (`SO_REUSEADDR`) and prints with `inet_ntop`.
+  New smoke-check assertions and a `tests/test_hash_table.c` case each
+  failed on the old lessons (lesson 35's has no reliable check, as the
+  item allowed). Chapters 17, 26 and 29 and the glossary (NaN,
+  `feof`/`ferror`, `SO_REUSEADDR`, TIME_WAIT, `inet_ntop`) follow. Checked
+  with `make verify GCC=gcc-16`, `make smoke-linux` and
+  `make sanitize-linux`.
 - **2026-11-30:** R3, site interface corrections, done in code (details
   under each item). The part count comes from the course data and the
   about page includes Part 6; "On this page" follows client-side

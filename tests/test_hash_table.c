@@ -58,6 +58,11 @@ int main(void)
     ht_insert(table, "name", "Bob");
     CHECK(same(ht_search(table, "name"), "Bob"));
 
+    // Updating a key with its own value: the value passed in is the one the
+    // table is about to replace, so it must be copied before it is freed.
+    ht_insert(table, "name", ht_search(table, "name"));
+    CHECK(same(ht_search(table, "name"), "Bob"));
+
     // Many keys share TABLE_SIZE buckets, so some must collide; every one is
     // still found (separate chaining).
     char key[16];

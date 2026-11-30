@@ -203,7 +203,7 @@ void ui_cleanup(GameState *game);
 
 int read_world_line(FILE *file, char *buffer, size_t size)
 {
-    size_t length;
+    char *newline;
 
     // `fgets` takes an `int` size; our line buffer is small enough to fit.
     if (fgets(buffer, (int)size, file) == NULL)
@@ -211,10 +211,10 @@ int read_world_line(FILE *file, char *buffer, size_t size)
         return 0;
     }
 
-    length = strcspn(buffer, "\n");
-    if (buffer[length] == '\n')
+    newline = strchr(buffer, '\n');
+    if (newline != NULL)
     {
-        buffer[length] = '\0';
+        *newline = '\0';
         return 1;
     }
 
@@ -798,7 +798,9 @@ int ui_init(GameState *game)
 
 void ui_draw(GameState *game)
 {
-    // Draw status window
+    // Draw status window. Erase it first, like the other two: printing
+    // "Room 1" over "Room 10" would leave the old "0" on screen.
+    werase(game->status_win);
     box(game->status_win, 0, 0);
     mvwprintw(game->status_win, 1, 2, "Location: Room %d", game->player.current_room->id);
 

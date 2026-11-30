@@ -20,6 +20,11 @@ shell revolves around a simple, powerful loop:
 4. EXEC: The new process REPLACES itself with the command to be run.
 5. WAIT: The original shell process waits for the command to finish.
 
+Our PARSE step only splits the line at spaces. A real shell does much more,
+quoting for one: in bash, `echo "Hello from my own shell!"` prints the words
+without the quote marks, while TinyShell passes the quote marks on to `echo`
+as part of its arguments, and they are printed.
+
 ## The Key System Calls
 
 To accomplish this, we will use three of the most important functions in
@@ -272,6 +277,12 @@ int main(void)
  *    > pwd
  *    > echo "Hello from my own shell!"
  *    > whoami
+ *
+ *    The `echo` line prints the quote marks too. In bash, quotes group words
+ *    and are then removed, so `echo` gets one argument. Our parser only splits
+ *    on spaces, so `echo` gets five: `"Hello`, `from`, `my`, `own` and
+ *    `shell!"`, quote marks included. Handling quotes is one of the many jobs
+ *    a real shell does for you.
  *
  * 4. When you are finished, type `exit` to quit your shell and return to the
  *    regular system shell.

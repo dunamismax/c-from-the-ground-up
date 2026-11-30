@@ -219,6 +219,12 @@ int main(void)
  *    > echo "Hello from my own shell!"
  *    > whoami
  *
+ *    The `echo` line prints the quote marks too. In bash, quotes group words
+ *    and are then removed, so `echo` gets one argument. Our parser only splits
+ *    on spaces, so `echo` gets five: `"Hello`, `from`, `my`, `own` and
+ *    `shell!"`, quote marks included. Handling quotes is one of the many jobs
+ *    a real shell does for you.
+ *
  * 4. When you are finished, type `exit` to quit your shell and return to the
  *    regular system shell.
  *    > exit

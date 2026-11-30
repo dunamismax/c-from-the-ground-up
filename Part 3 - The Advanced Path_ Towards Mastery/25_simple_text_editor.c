@@ -37,6 +37,7 @@
  * - Functions: To create a clean, modular, and readable program structure.
  */
 
+#include <errno.h>  // For errno and ERANGE
 #include <limits.h> // For INT_MAX
 #include <stdio.h>
 #include <stdlib.h>
@@ -218,9 +219,17 @@ void discard_rest_of_line(void)
 bool parse_line_number(const char *text, int *line_number)
 {
     char *end = NULL;
-    long value = strtol(text, &end, 10);
+    long value;
 
-    if (end == text || *end != '\0' || value < 1 || value > INT_MAX)
+    // A number too big for a `long` comes back as LONG_MAX with `errno` set
+    // to ERANGE. Testing `value > INT_MAX` is not enough on its own: where
+    // `long` and `int` are the same size (32-bit systems), LONG_MAX equals
+    // INT_MAX and would pass. `errno` must be cleared first, because no
+    // function ever sets it back to 0.
+    errno = 0;
+    value = strtol(text, &end, 10);
+
+    if (end == text || *end != '\0' || errno == ERANGE || value < 1 || value > INT_MAX)
     {
         printf("Error: '%s' is not a valid line number.\n", text);
         return false;

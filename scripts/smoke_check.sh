@@ -197,7 +197,31 @@ run_socket_check() {
             SOCKET_SERVER_PID=
 
             expect_contains "$client_output" "Server reply: Message received. Thank you!" "Socket client/server exchange did not complete successfully."
-            expect_contains "$(cat "$server_log")" "Connection accepted from" "Socket server did not accept the smoke-test client."
+            expect_contains "$(cat "$server_log")" "Connection accepted from 127.0.0.1:" "Socket server did not accept the smoke-test client."
+
+            # Start it again at once on the same port, as a learner trying
+            # the lesson twice would. The first server closed its connection,
+            # so the port is in TIME_WAIT; only SO_REUSEADDR lets bind() take
+            # it again before that ends.
+            restart_log=$BUILD_DIR/socket_server_restart.log
+            "$server_bin" "$port" > "$restart_log" 2>&1 &
+            SOCKET_SERVER_PID=$!
+            for _ in 1 2 3 4 5 6 7 8 9 10; do
+                if ! kill -0 "$SOCKET_SERVER_PID" >/dev/null 2>&1; then
+                    break
+                fi
+                sleep 0.2
+            done
+            if ! kill -0 "$SOCKET_SERVER_PID" >/dev/null 2>&1; then
+                wait "$SOCKET_SERVER_PID" >/dev/null 2>&1 || true
+                SOCKET_SERVER_PID=
+                fail_with_output "Socket server could not be started again at once on port $port." "$(cat "$restart_log")"
+            fi
+            client_output=$("$client_bin" 127.0.0.1 "$port" "Second message" 2>&1)
+            wait "$SOCKET_SERVER_PID"
+            SOCKET_SERVER_PID=
+            expect_contains "$client_output" "Server reply: Message received. Thank you!" "Restarted socket server did not answer."
+            expect_contains "$(cat "$restart_log")" "Connection accepted from 127.0.0.1:" "Restarted socket server did not accept the client."
             return 0
         fi
 
@@ -240,6 +264,29 @@ run_student_record_checks() {
     expect_contains "$load_output" "Successfully loaded 1 record(s) from students.db." "Student system failed to reload a saved record."
     expect_contains "$load_output" "Jane Doe" "Student system did not print the reloaded student name."
     expect_contains "$load_output" "3.50" "Student system did not print the reloaded GPA."
+
+    # The last line of a file may have no newline and still be a whole record.
+    no_newline_dir=$BUILD_DIR/student_no_newline
+    mkdir -p "$no_newline_dir"
+    printf '1,Ann,3.00\n2,Bob,3.50' > "$no_newline_dir/students.db"
+    no_newline_output=$(cd "$no_newline_dir" && printf '2\n4\n' | "$student_bin")
+    expect_contains "$no_newline_output" "Successfully loaded 2 record(s) from students.db." "Student system dropped the last record of a file with no final newline."
+    expect_not_contains "$no_newline_output" "Skipped" "Student system skipped a whole record that had no final newline."
+
+    # strtod reads "nan" and "inf"; neither is a GPA between 0.0 and 4.0. A
+    # NaN fails every comparison, so "gpa < 0.0 || gpa > 4.0" lets it in.
+    for bad_gpa in nan NAN inf -inf; do
+        nan_dir=$BUILD_DIR/student_gpa_$bad_gpa
+        mkdir -p "$nan_dir"
+        nan_output=$(cd "$nan_dir" && printf '1\n42\nJane Doe\n%s\n3\n4\n' "$bad_gpa" | "$student_bin")
+        expect_contains "$nan_output" "Invalid GPA." "Student system accepted the GPA $bad_gpa."
+        expect_not_contains "$nan_output" "Student added successfully." "Student system added a record with the GPA $bad_gpa."
+    done
+    nan_file_dir=$BUILD_DIR/student_nan_file
+    mkdir -p "$nan_file_dir"
+    printf '1,Ann,3.00\n2,Bob,nan\n3,Cal,inf\n' > "$nan_file_dir/students.db"
+    nan_file_output=$(cd "$nan_file_dir" && printf '2\n4\n' | "$student_bin")
+    expect_contains "$nan_file_output" "Successfully loaded 1 record(s) from students.db." "Student system loaded a record whose GPA is nan or inf."
 }
 
 run_tiny_shell_check() {
@@ -253,6 +300,12 @@ run_tiny_shell_check() {
 
     expect_contains "$shell_output" "Command too long. Maximum length is 78 characters." "TinyShell did not reject an overlong command line."
     expect_not_contains "$shell_output" "execvp failed" "TinyShell split an overlong command into a second command."
+
+    # The example from the lesson's comments. TinyShell splits on spaces and
+    # knows nothing about quoting, so the quote marks are printed, as the
+    # comment says.
+    echo_output=$(printf 'echo "Hello from my own shell!"\nexit\n' | "$shell_bin" 2>&1)
+    expect_contains "$echo_output" '"Hello from my own shell!"' "TinyShell's echo example did not print what lesson 29 says it prints."
 
     # Commands read from a regular file (seekable stdin), ending at EOF, with
     # unknown commands: a child that calls exit() instead of _exit() after a

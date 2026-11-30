@@ -64,6 +64,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 ## F
 
+- **`feof()` and `ferror()`**: Report what earlier reads from a stream found: `feof` is true once a read reached the end, `ferror` once a read failed. They tell why `fgets` stopped, or why a line has no `'\n'`. ([Lesson 17](chapters/17-student-record-system.md))
 - **File descriptor**: A small integer the operating system uses to identify an open file or socket. ([Lesson 26](chapters/26-simple-sockets.md))
 - **`FILE` pointer**: The `FILE *` that `fopen` returns and every stdio file function takes. Always check it for `NULL`. ([Lesson 14](chapters/14-file-io.md))
 - **Floating-point**: Numbers with a fractional part, stored as `float` or `double`. This course prefers `double`. ([Lesson 2](chapters/02-variables-and-data-types.md))
@@ -83,6 +84,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 ## I
 
 - **Index**: The position of an element in an array. C counts from 0. ([Lesson 8](chapters/08-arrays.md))
+- **`inet_ntop()` and `inet_pton()`**: Convert an IP address between its text form ("presentation", such as `127.0.0.1`) and the binary form a socket address holds ("network"). ([Lesson 26](chapters/26-simple-sockets.md))
 - **Infinite loop**: A loop whose condition never becomes false, so it never ends. ([Lesson 6](chapters/06-loops.md))
 - **Initialization**: Giving a variable its first value, ideally when you declare it: `int number_of_lives = 3;`. ([Lesson 2](chapters/02-variables-and-data-types.md))
 - **Input buffer**: Where typed input waits until a program reads it. Characters `scanf` does not use, such as a newline, stay there for the next read. ([Lesson 3](chapters/03-user-input.md))
@@ -109,6 +111,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 ## N
 
+- **NaN (not a number)**: A special floating-point value, which `strtod` makes from the text `nan`. Every comparison with a NaN is false, so test that a value is inside a range (`x >= 0.0 && x <= 4.0`), not that it is outside one. ([Lesson 17](chapters/17-student-record-system.md))
 - **ncurses**: A library for full-screen terminal programs: cursor movement, colors, windows and single-key input. ([Lesson 33](chapters/33-advanced-terminal-ui.md))
 - **Network byte order**: The byte order (big-endian) that network protocols use. `htons` converts a port number to it. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Node**: One element of a linked list or tree: some data plus one or more pointers to other nodes. ([Lesson 20](chapters/20-linked-lists.md))
@@ -148,6 +151,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **Separate chaining**: Handling hash collisions by keeping a linked list of entries in each bucket. ([Lesson 28](chapters/28-hash-table.md))
 - **Shell**: A program that reads commands and runs them, such as `bash` or `zsh`. ([Lesson 29](chapters/29-tiny-shell.md))
 - **Signed integer overflow**: Going past the largest or smallest value of a signed type such as `int`. It is undefined behavior, unlike unsigned arithmetic, which wraps around. ([Lesson 37](chapters/37-undefined-behavior.md))
+- **`SO_REUSEADDR`**: A socket option, set with `setsockopt()` before `bind()`, that lets a server bind its port again at once instead of waiting for the old connection's TIME_WAIT to end. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Socket**: An endpoint for network communication, used like a file descriptor with `send` and `recv`. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Stack**: The memory that holds a function's local variables. It is freed automatically when the function returns. ([Lesson 13](chapters/13-dynamic-memory-allocation.md))
 - **Stack overflow**: Running out of stack memory, typically from recursion that never stops. ([Lesson 19](chapters/19-recursion.md))
@@ -163,6 +167,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 - **Test harness**: The code that runs tests and reports the results, such as lesson 38's `CHECK` macro and its counters. ([Lesson 38](chapters/38-testing.md))
 - **Thread**: A path of execution inside a process. Threads of one process share its memory. ([Lesson 30](chapters/30-multithreaded-file-analyzer.md))
+- **TIME_WAIT**: The minute or two after a TCP connection closes during which the operating system keeps its port reserved, so late packets are not mistaken for a new connection. ([Lesson 26](chapters/26-simple-sockets.md))
 
 ## U
 

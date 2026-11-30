@@ -81,6 +81,23 @@ int main(int argc, char *argv[])
     }
     printf("Server socket created.\n");
 
+    /*
+     * SO_REUSEADDR lets `bind()` take the port again straight away. After a
+     * connection closes, the operating system keeps its port reserved for a
+     * minute or two (the TIME_WAIT state) so that late packets from it are not
+     * mistaken for a new connection. Without this option, stopping the server
+     * and starting it again at once fails with "Address already in use".
+     * `setsockopt` sets an option on a socket; this one is an `int` flag, and
+     * 1 turns it on. It must be set before `bind()`.
+     */
+    int reuse = 1;
+    if (setsockopt(server_socket, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0)
+    {
+        perror("Could not set SO_REUSEADDR");
+        close(server_socket);
+        return 1;
+    }
+
     // --- Part 2: Bind the Socket to an IP and Port ---
 
     struct sockaddr_in server_addr, client_addr;
@@ -154,8 +171,18 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // `inet_ntoa` converts the client's network address into a human-readable string.
-    printf("Connection accepted from %s:%d\n", inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
+    /*
+     * `inet_ntop` ("network to presentation") is the reverse of the client's
+     * `inet_pton`: it writes the client's address as text, such as
+     * "127.0.0.1", into a buffer we provide. INET_ADDRSTRLEN is the size an
+     * IPv4 address needs, `\0` included. Older code uses `inet_ntoa`, which
+     * only knows IPv4 and returns one shared buffer that its next call
+     * overwrites; `inet_ntop` has neither problem. It returns NULL on failure.
+     */
+    char client_ip[INET_ADDRSTRLEN];
+    const char *shown_ip = inet_ntop(AF_INET, &client_addr.sin_addr, client_ip, sizeof(client_ip));
+    printf("Connection accepted from %s:%d\n", shown_ip != NULL ? shown_ip : "an unknown address",
+           ntohs(client_addr.sin_port));
 
     // --- Part 5: Communicate with the Client ---
 

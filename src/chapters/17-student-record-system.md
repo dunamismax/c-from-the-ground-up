@@ -30,6 +30,24 @@ take a pointer to the count (`int *count`), so they can modify the original
 `print_all_records`, take them as `const`: a promise that the function will
 not change the data.
 
+## Checking a GPA
+
+`strtod` turns text into a `double`, and it also accepts `inf` and `nan`
+(NOT A NUMBER). Every comparison with a NaN is false, so a range check
+written as "below or above" lets it through. The lesson asks "is it inside
+the range?" and negates the answer instead:
+
+```c
+!(new_student.gpa >= 0.0 && new_student.gpa <= 4.0)
+```
+
+## Reading the last line of a file
+
+`fgets` keeps the `'\n'` at the end of each line it reads. A line without
+one either did not fit in the buffer or is the last line of a file that does
+not end with a newline. `feof` tells the two apart: it is true once a read
+has reached the end of the file, and then the line is complete.
+
 ## Full Source
 
 <!-- source: Part 3 - The Advanced Path_ Towards Mastery/17_student_record_system.c -->
@@ -100,7 +118,6 @@ void print_all_records(const Student students[], int count);
 void save_to_file(const Student students[], int count);
 void load_from_file(Student students[], int *count);
 void clear_stream_remainder(FILE *stream);
-void clear_input_buffer(void);
 int read_line_from_stream(FILE *stream, char *buffer, size_t size);
 int read_line(char *buffer, size_t size);
 int parse_int_value(const char *text, int *value);
@@ -185,18 +202,23 @@ void clear_stream_remainder(FILE *stream)
     }
 }
 
-void clear_input_buffer(void)
-{
-    clear_stream_remainder(stdin);
-}
-
 /**
  * @brief Reads a full line from the provided stream into a buffer.
  * @return 1 on success, 0 on EOF/error, and -1 if the line was too long.
  */
 int read_line_from_stream(FILE *stream, char *buffer, size_t size)
 {
-    size_t length;
+    char *newline;
+
+    // `feof` and `ferror` answer questions about the reads so far:
+    // `feof(stream)` is true once a read has reached the end of the stream,
+    // `ferror(stream)` once a read has failed. Either way there is nothing
+    // more to read. (A file whose last line has no '\n' reaches its end
+    // while that line is read; see below.)
+    if (feof(stream) || ferror(stream))
+    {
+        return 0;
+    }
 
     // `fgets` takes its size as an `int`, while sizes are `size_t`. Our
     // buffers hold at most 256 bytes, so the cast cannot lose anything.
@@ -205,16 +227,26 @@ int read_line_from_stream(FILE *stream, char *buffer, size_t size)
         return 0;
     }
 
-    length = strcspn(buffer, "\n");
-    if (buffer[length] == '\n')
+    // `strchr` finds the '\n' that `fgets` keeps at the end of a whole line.
+    newline = strchr(buffer, '\n');
+    if (newline != NULL)
     {
-        buffer[length] = '\0';
+        *newline = '\0';
         return 1;
     }
 
-    clear_stream_remainder(stream);
-    buffer[0] = '\0';
-    return -1;
+    // No '\n': either the line did not fit, or it is the last line of a
+    // file that does not end with a newline. `feof` tells the two apart: it
+    // is true once `fgets` has hit the end of the file, and then this line
+    // is complete.
+    if (!feof(stream))
+    {
+        clear_stream_remainder(stream);
+        buffer[0] = '\0';
+        return -1;
+    }
+
+    return 1;
 }
 
 int read_line(char *buffer, size_t size)
@@ -342,7 +374,6 @@ int parse_student_record(char *line, Student *student)
     }
 
     if (strlen(first_comma + 1) >= MAX_NAME_LEN ||
-        strchr(first_comma + 1, ',') != NULL ||
         is_blank_string(first_comma + 1))
     {
         return 0;
@@ -352,8 +383,10 @@ int parse_student_record(char *line, Student *student)
     // its `\0` always fit in `student->name`.
     strcpy(student->name, first_comma + 1);
 
+    // Written as "not in range" rather than "below or above it" because of
+    // NaN, see add_student.
     if (!parse_double_value(second_comma + 1, &student->gpa) ||
-        student->gpa < 0.0 || student->gpa > 4.0)
+        !(student->gpa >= 0.0 && student->gpa <= 4.0))
     {
         return 0;
     }
@@ -406,10 +439,14 @@ void add_student(Student students[], int *count)
         return;
     }
 
+    // `strtod` also accepts "inf" and "nan" (NOT A NUMBER). Every comparison
+    // with a NaN is false, so `gpa < 0.0 || gpa > 4.0` would let a NaN
+    // through. Asking "is it inside the range?" and negating the answer
+    // rejects it: `gpa >= 0.0 && gpa <= 4.0` is false for a NaN.
     printf("Enter Student GPA: ");
     if (read_line(input, sizeof(input)) != 1 ||
         !parse_double_value(input, &new_student.gpa) ||
-        new_student.gpa < 0.0 || new_student.gpa > 4.0)
+        !(new_student.gpa >= 0.0 && new_student.gpa <= 4.0))
     {
         printf("Invalid GPA. Enter a value between 0.0 and 4.0. Record was not added.\n");
         return;

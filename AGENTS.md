@@ -235,9 +235,12 @@ What `scripts/smoke_check.sh` does:
 - Builds lesson 31 through its own Makefile.
 - Runs behavioural checks that assert on exact output strings:
   - lesson 30: empty-file handling
-  - lesson 26: a server and client exchange over a free local port
-  - lesson 17: save/load round trip
-  - lesson 29: overlong command rejection
+  - lesson 26: a server and client exchange over a free local port, then
+    a second server started at once on the same port (`SO_REUSEADDR`)
+  - lesson 17: save/load round trip, a file whose last line has no
+    newline, and `nan`/`inf` GPAs rejected
+  - lesson 29: overlong command rejection, and the quoted `echo` example
+    from its comments
   - lessons 3, 5, 6 and 13: `run_input_checks` feeds valid input, garbage and
     EOF through `run_lesson_with_input`, which enforces a 5-second timeout and a
     1 MiB output cap (further arguments become the program's arguments)

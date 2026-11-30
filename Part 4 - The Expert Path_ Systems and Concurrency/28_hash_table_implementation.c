@@ -213,9 +213,13 @@ void ht_insert(HashTable *hashtable, const char *key, const char *value)
     {
         if (strcmp(current_entry->key, key) == 0)
         {
-            // Key found, so update the value.
-            free(current_entry->value); // Free the old value
-            current_entry->value = copy_string(value);
+            // Key found, so update the value. Copy the new value BEFORE
+            // freeing the old one: `value` may point at the old value itself
+            // (as in `ht_insert(table, "name", ht_search(table, "name"))`),
+            // and after `free` that memory must not be read.
+            char *new_value = copy_string(value);
+            free(current_entry->value);
+            current_entry->value = new_value;
             return; // We're done.
         }
         current_entry = current_entry->next;

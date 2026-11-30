@@ -23,8 +23,12 @@
 #                            `Entry **e = calloc(...)`: lesson 13 teaches
 #                            that void * converts without a cast.
 #   clang-analyzer-security.ArrayBound
-#                            `buf[strcspn(buf, "\n")] = '\0'` after fgets is
-#                            reported as a tainted index; it is in bounds.
+#                            lesson 30's `file_buffer[chunk_start - 1]`: the
+#                            size comes from ftell, so the analyzer calls the
+#                            index tainted, but `chunk_start` is at most 3/4 of
+#                            the size and the code checks `chunk_start > 0`.
+#                            (Lessons 17 and 35 find fgets' newline with strchr,
+#                            which it does not flag; checked with clang-tidy 23.)
 Checks: >
   -*,
   bugprone-*,
