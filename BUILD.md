@@ -6,29 +6,32 @@ Read [AGENTS.md](AGENTS.md) for conventions and the verification workflow.
 
 ## Now
 
-**The project is complete.** [v2.0.0](https://github.com/dunamismax/c-from-the-ground-up/releases/tag/v2.0.0),
+**The course is complete.** [v2.0.0](https://github.com/dunamismax/c-from-the-ground-up/releases/tag/v2.0.0),
 released 2026-11-22, is the final release: 38 lessons in six parts, the
-book mirror and https://cfromthegroundup.com. No new work is planned. The
-repository stays public and open to issues, and a wrong comment or a broken
-lesson is still a bug worth fixing (see "After 2.0" below).
+book mirror and https://cfromthegroundup.com. No new lessons or features are
+planned. A review of the whole repository on 2026-11-30 found bugs and
+hardening work, and the maintainer asked for all of it to be planned here:
+that is [Phase R](#phase-r-review-follow-up-opened-2026-11-30), the open
+work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log). Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | None planned. Corrections only: fix the lesson, run `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: 7 milestones, none started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R1](#r1-production-secrets-and-data-retention-sitedeploy) (production secrets and retention), then R2-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
-| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). (2) A manual screen-reader pass (W7). (3) Analytics: change Umami's `admin` / `umami` password over the SSH tunnel, add the website (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. |
+| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). Do R1 and R2 first. (2) A manual screen-reader pass (W7). (3) Analytics: change Umami's `admin` / `umami` password over the SSH tunnel, add the website (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the first one (Umami's default login) is worth doing today. |
 | **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Every later commit changes only docs or the Umami unit, none of which the site's build reads, so the live site matches v2.0.0. Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site. Accounts are off. |
-| **`main`** | v2.0.0: `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
-| **Last updated** | 2026-11-22 |
+| **`main`** | v2.0.0 plus docs: `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **Last updated** | 2026-11-30 |
 
 ### After 2.0
 
-What was not built is kept below, unticked, as a record; it is not planned.
+Phase R is the planned work. What else was not built is kept below, unticked,
+as a record; it is not planned.
 
-- **Exercise solutions for Parts 2-6** (chapters 10-38). Part 1 has worked
-  solutions; the later chapters keep their "Try It Yourself" exercises
-  without them.
+- **Exercise solutions for Parts 3-6** (chapters 16-38). Part 1 has worked
+  solutions and Part 2's are planned as R7.3; the later chapters keep their
+  "Try It Yourself" exercises without them.
 - **Content expansion ideas** (a C23 lesson, CMake, `poll()` and Unix
   sockets, libsodium, cross-compilation) and **W8+** (quizzes,
   certificates, notes, offline, translations).
@@ -40,6 +43,13 @@ What was not built is kept below, unticked, as a record; it is not planned.
 
 | Milestone | Status |
 | --- | --- |
+| [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Not started |
+| [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Not started |
+| [R3. Site interface corrections](#r3-site-interface-corrections) | Not started |
+| [R4. Lesson corrections](#r4-lesson-corrections) | Not started |
+| [R5. Checks and CI](#r5-checks-and-ci) | Not started |
+| [R6. Documentation](#r6-documentation) | Not started |
+| [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Not started |
 | [W0. Inputs from the maintainer](#w0-inputs-from-the-maintainer-agents-ask-do-not-block-on-these) | Done, except the optional OAuth app |
 | [W1. Scaffold the app](#w1-scaffold-the-app) | Done |
 | [W2. Course content pipeline](#w2-course-content-pipeline) | Done |
@@ -57,8 +67,9 @@ What was not built is kept below, unticked, as a record; it is not planned.
    `git log -5 --oneline`. Leave alone any changes in the tree that you did
    not make: another session may be working in this checkout.
 2. **Choose.** The maintainer's request in chat comes first. Otherwise take
-   **Next step**. Work Phase W's milestones in order, then the course content
-   track (Now, then Next, then Later). Skip anything that waits on an open
+   **Next step**. Work Phase R's milestones in order (Phase W and the course
+   content track are finished apart from the items they leave unticked as a
+   record). Skip anything that waits on an open
    decision; where the decision has a stated **default**, build with the
    default and say so.
 3. **Claim.** When sessions run in parallel, claim the item under
@@ -91,6 +102,518 @@ D6-D10 the website.
 
 ---
 
+## Phase R: review follow-up (opened 2026-11-30)
+
+A review of the whole repository on 2026-11-30 (lessons, checks and CI, the
+site, the deploy scripts and the docs) found the work below. Every item was
+checked again against the code at `145f911` before it was written here, and
+each says how: **Reproduced** means a build or a tool showed the fault,
+**Read** means the code was read and the fault follows from it. Claims from
+the review that did not hold are under
+[Checked and dropped](#checked-and-dropped), so nobody raises them again.
+
+The course stays complete: nothing here adds a lesson, renames a file,
+changes the stack, adds a dependency or settles a decision differently
+(D1-D10). The work is corrections and hardening, plus R7, which improves
+existing lessons and which the maintainer asked for on 2026-11-30 (Decision
+log).
+
+### How to work this phase
+
+- Work the milestones in order. R1 and R2 come first because they concern
+  production secrets and learner data; R2 must be finished before accounts
+  are switched on. Items inside a milestone are independent unless one says
+  otherwise, and one commit per item is the right size.
+- **Start each fix with a check that fails without it** (AGENTS.md, "Start
+  and finish a session"): a smoke-check assertion, a case in `tests/`, a
+  `*.spec.ts` or an `*.e2e.ts`. Where no such check is possible the item
+  says so; say it again in the Done log entry.
+- A lesson change also needs `make format`, `make sync`, the chapter prose
+  above `## Full Source`, the glossary if a term changed, and
+  `make smoke-linux` and `make sanitize-linux` when includes, library calls
+  or memory handling changed.
+- The deploy scripts are changed and committed here, but **nothing reaches
+  the server until the maintainer asks for a deploy** (AGENTS.md). An item
+  whose code is done but not applied on `ubuntu-vm` stays unticked with a
+  `Remaining:` line, and the step goes under "Needs the maintainer" below.
+- Re-read the code before you start an item: line numbers are from
+  `145f911` and move as other items land.
+
+### Needs the maintainer
+
+None of these blocks the code work.
+
+1. **Umami's default login (R1.3), today.** `umami.service` is running on
+   the host with the login `admin` / `umami`. It listens on 127.0.0.1:4321
+   and Caddy passes only `/stats/script.js` and `/stats/api/send`, so the
+   login page is not public, but every process and user on the host (about
+   ten other sites run there) can reach it. Either change the password over
+   the SSH tunnel (runbook, "Analytics", steps 2-3) or, until analytics is
+   wanted, `systemctl disable --now umami` (the site and its deploy checks
+   work without it).
+2. **Apply R1 on the server** once its commits are on `main`: run
+   `provision.sh` under the deploy lock (it reinstalls the backup script and
+   fixes the modes of the existing archives), then deploy.
+3. **Decide whether to rotate credentials.** The nightly archives have been
+   readable by `sawyer` since 2026-11-20 (R1.1), and builds run third-party
+   install scripts as `sawyer`. If that worries you, rotate the two database
+   passwords (`provision.sh` keeps existing ones, so delete the two env
+   files first) and, once accounts exist, `BETTER_AUTH_SECRET` and the
+   GitHub client secret.
+4. **GitHub: switch on private vulnerability reporting** (Settings, Code
+   security) so `SECURITY.md` (R6.4) can point at it.
+5. **Say whether outside pull requests are welcome** (R6.4). The default
+   written into `CONTRIBUTING.md` is: issues for anything, small pull
+   requests for corrections.
+
+### Review milestones
+
+#### R1. Production secrets and data retention (`site/deploy/`)
+
+**Status:** not started.
+
+- [ ] **R1.1 Nightly archives are readable by `sawyer`.** Read:
+      `cfromthegroundup-backup` puts `/etc/web-apps/cfromthegroundup` (the
+      database passwords, and `accounts.env` once it exists) and a full
+      database dump into each archive, then makes it `root:sawyer 0640` in a
+      `root:sawyer 0750` directory (lines 14 and 32-33; `provision.sh:102`
+      creates the directory the same way). Its own header says "Root-only:
+      archives contain credentials", and the root-only env files are
+      pointless while a copy is group-readable. Fix: `root:root`, directory
+      `0700`, files `0600`, in both scripts, and have `provision.sh` correct
+      the archives already there. If the host's off-site copy turns out to
+      read these as `sawyer` (check `docs/web-platform.md` in
+      `ubuntu-vm-backup` on the server, which wins over this file), stop and
+      ask the maintainer rather than loosening it again. Verify on the
+      server with `stat -c '%U:%G %a'` on the directory and the newest
+      archive after the next timer run.
+- [ ] **R1.2 Pre-migration dumps are never deleted.** Read: `cutover.sh:55-58`
+      writes `/var/backups/cfromthegroundup.com/pre-migrate-<commit>.dump`
+      on every deploy and nothing removes them, while `/privacy` ("Where it
+      is kept", "Getting or deleting your data") promises that a deleted
+      account leaves the backups within 30 days. Harmless while accounts
+      are off; wrong the day they are on. Fix: delete dumps older than 30
+      days from the nightly backup script (deploys are too rare to do it in
+      `cutover.sh` alone; the backup unit's `ReadWritePaths` needs the
+      directory), and keep the dump a cutover has just written. While
+      there: `find -mtime +30` keeps an archive for up to 31 days and a
+      run, so use `+29` or the privacy page's wording is off by a day.
+      Check: run the pruning lines against a scratch directory of files
+      with old `touch -d` dates.
+- [ ] **R1.3 Umami is installed with its default login.** Read:
+      `umami/install.sh:106` notes that the first build creates `admin` /
+      `umami`, and the runbook leaves changing it to a later manual step.
+      Fix: make `install.sh` replace the default password with a random one
+      right after the first build, only while the default is still in
+      place, and write it to a root-only file under `/etc/web-apps/umami/`;
+      update the runbook's "Analytics" steps. Look up how Umami v3.4.1
+      stores and resets a password (its docs or source) rather than
+      assuming the hash format. Until this is applied, step 1 under "Needs
+      the maintainer" stands.
+- [ ] **R1.4 Secrets on command lines.** Read: `provision.sh:96` runs
+      `runuser ... env "DATABASE_URL=$url" sh -c ...`, and `as_umami` in
+      `umami/install.sh:101-104` passes `DATABASE_URL` and `APP_SECRET` the
+      same way for the whole of a multi-minute build, so both are in
+      `/proc/<pid>/cmdline` for any local user. (`provision.sh:43` already
+      says passwords go through stdin for this reason.) Fix: hand them over
+      in the environment (`runuser --whitelist-environment`) or a root-only
+      file, never as arguments. Check: with a stub in place of `psql` /
+      `pnpm` that sleeps, `ps -eo args` shows no password.
+- [ ] **R1.5 `cutover.sh` loose ends.** Read: (a) step 5 installs the new
+      unit over the live one and only then runs `systemd-analyze verify`
+      (lines 107-111), so a unit that fails verification is already in
+      place: verify a copy first, then install. (b) The `EXIT` trap (line
+      24) reports the step but does not stop the candidate unit, so an
+      interrupted cutover leaves `cfromthegroundup-candidate.service`
+      running on a 44xx port: call `stop_candidate` from the trap once the
+      candidate exists. (c) Nothing prunes `/srv/www/cfromthegroundup.com/
+      releases` or the `~/web-work` candidates; keep the live release and
+      the four before it, unless the host contract already prunes them
+      (check it first).
+- [ ] **R1.6 Run shellcheck on the deploy scripts, in CI.** Reproduced:
+      `shellcheck` reports SC1087 (an error) at `provision.sh:63`, where
+      `$DB[[:space:]]` and `$WEB[[:space:]]` need braces, and SC1090 at
+      `prepare.sh:41`. Fix both, then add a step to `verify.yml` and a
+      `make` target that run shellcheck on `site/deploy/*.sh`,
+      `site/deploy/umami/install.sh` and `site/deploy/cfromthegroundup-backup`
+      (severity `warning`), and on `scripts/*.sh` (severity `error`; their
+      remaining notes are deliberate word splitting). Add shellcheck to the
+      requirements in AGENTS.md.
+- **Done when:** no archive or dump holding credentials or learner data is
+  readable by anyone but root, every copy of the database is gone 30 days
+  after it was made, Umami never runs with a published password, and
+  shellcheck gates the deploy scripts.
+
+#### R2. Site server hardening (`site/src`, mostly the accounts paths)
+
+**Status:** not started. Accounts are off in production, so none of this is
+exploitable today; all of it must be done before they are switched on.
+
+- [ ] **R2.1 `/api/progress` accepts lesson slugs that do not exist.** Read:
+      `progress-schema.ts:7` checks only the shape `NN-name`, and `applyOps`
+      (`progress.ts`) inserts whatever passes, so a signed-in client can
+      fill `app.lesson_progress` with made-up rows (50 per request, 120
+      requests a minute). Fix: accept only the course's real slugs. The
+      production server has no repository to read, so produce the list at
+      build time (for example a generated module the validator imports),
+      and keep the validator server-only. Check: a spec that `99-nope` is
+      rejected with 400 for `POST` and `PUT`, and an e2e that a real slug
+      still works.
+- [ ] **R2.2 Rate limiter gaps.** Read, in `rate-limit.ts` and
+      `hooks.server.ts`: (a) `take()` re-sets an expired key without
+      deleting it first (lines 19-23), so the key keeps its old place in
+      the `Map` and `#prune`'s "oldest first" loop can evict a window that
+      was just renewed: delete before set, with a spec that fills the
+      limiter to `maxKeys` and shows a renewed key surviving. (b) Keys are
+      whole addresses, and one IPv6 customer holds a /64: key IPv6 clients
+      by their /64 prefix (see what Better Auth's own limiter does). (c)
+      Only writes are limited (`hooks.server.ts:32`): `GET /healthz` runs
+      `select 1` for anyone, on every request, and `GET /api/account/export`
+      runs four queries per call for a signed-in learner. Cache the health
+      result for a second or two (the cutover's exact-body check must still
+      pass) and give reads under `/api/` a limit of their own.
+- [ ] **R2.3 A partial `accounts.env` does not stop the server at startup.**
+      Read: `getAuth()` (`auth.ts:27-30`) calls `resolveAccounts` on the
+      first `/api/` request, so with one variable missing the server starts,
+      `/healthz` answers 200 and every `/api/` request is a 500. The comment
+      in `auth-options.ts`, AGENTS.md ("a partial set fails at startup") and
+      the runbook (`site/deploy/README.md:143`) all say "at startup". A
+      deploy does catch it, because `smoke_app` requests `/api/account` from
+      the candidate. Fix: resolve the configuration when the server starts
+      (an `init` hook or module scope, guarded by `!building`) so the
+      process exits with the message; check it with a test that starts the
+      built server with three of the four variables.
+- [ ] **R2.4 The account export leaves out stored columns.** Read: the
+      `user` table has `image` and `email_verified` (`schema.ts:25-26`);
+      `api/account/export/+server.ts:15-21` selects neither, and `/privacy`
+      says the download is everything stored. Default: stop storing the
+      GitHub avatar URL, which nothing displays (map it to null in Better
+      Auth's profile mapping; check the current docs), and export
+      `emailVerified`. Otherwise export both and name the avatar on
+      `/privacy`. Check: a spec that fails when a non-secret column of
+      `user`, `account` or `session` is missing from the export.
+- [ ] **R2.5 Synced-progress edge cases** in
+      `src/lib/progress/account-backend.ts`. Read, not reproduced: write
+      the failing spec for each in `account-backend.spec.ts` first, and
+      drop any that cannot be made to fail. (a) `write()` diffs against
+      `local.read()` (line 214); when localStorage is blocked or full that
+      is always empty, so an "incomplete" op is never sent: keep the last
+      snapshot in memory as the base. (b) `send()` (lines 160-174) fires
+      requests without waiting for the one before, so a quick complete and
+      un-complete can reach the server in the other order: send them one
+      after another. (c) Signing out while the first merge is in flight
+      lets the `ready` handler (lines 187-199) write the old learner's
+      snapshot back into localStorage after `clearLocalProgress`: give the
+      backend a way to be cancelled.
+- **Done when:** the unit and e2e suites cover each case above with accounts
+  on, and the docs describe the startup behaviour the code has.
+
+#### R3. Site interface corrections
+
+**Status:** not started. Check each in a browser against `node build`, at
+phone width and in both themes where layout changes (AGENTS.md).
+
+- [ ] **R3.1 "Five parts" in a six-part course.** Read:
+      `routes/lessons/+page.svelte:23` says "Five parts, taken in order"
+      seven lines under a description that says six; `routes/about/
+      +page.svelte:18-20` ends the course at the text adventure and leaves
+      out Part 6; `routes/home.e2e.ts:10` only looks for parts 1-5. Take
+      the number from `data.parts.length` so it cannot go stale again, and
+      make the e2e test check every part the course has.
+- [ ] **R3.2 "On this page" stops following after moving between lessons.**
+      Read: `TableOfContents.svelte:9-23` creates its
+      `IntersectionObserver` in `onMount`, but going from one lesson to the
+      next (PrevNext, the sidebar, `j` / `k`) reuses the component with new
+      `entries`, so it keeps watching the previous lesson's headings. Use
+      an `$effect` that depends on `entries`. Also: the lesson page renders
+      the component twice (`routes/lessons/[slug]/+page.svelte:78` and
+      `:134`), so `id="toc-heading"` is in the document twice and the
+      phone layout shows "On this page" twice (the `<summary>` and the
+      heading): give each instance its own id and let the phone one hide
+      its heading. Check: an e2e that opens lesson 1, follows "next",
+      scrolls, and finds `aria-current="location"` on a heading of lesson
+      2; and one that finds no duplicate ids on a lesson page.
+- [ ] **R3.3 Interface state survives a lesson-to-lesson move.** Read: the
+      same reuse leaves the phone "Course contents" panel open
+      (`CourseSidebar.svelte:9`), the phone "On this page" `<details>` open,
+      and "Try it online" showing its failure message
+      (`TryOnline.svelte:8`) on the next lesson. Reset them when the slug
+      changes. Check: an e2e at phone width that opens the outline, taps
+      another lesson and finds it closed.
+- [ ] **R3.4 "Try it online" can wait forever.** Read: neither the fetch of
+      the lesson file (`TryOnline.svelte:18`) nor the shortener call
+      (`compiler-explorer.ts:50`) has a timeout, so a stalled request
+      leaves the button disabled on "Opening Compiler Explorer..." and a
+      blank tab open. Add `AbortSignal.timeout(...)` to both, and use the
+      new tab only if it is still open (`tab && !tab.closed`, line 21).
+      Check: a spec with a fetcher that never answers.
+- [ ] **R3.5 Invalid nesting in `LessonCard.svelte`.** Read: line 29 wraps
+      `<LessonBadges>`, which renders a `<ul>` (`LessonBadges.svelte:45`),
+      in a `<span>`. A list may not sit inside a span; Svelte does not
+      notice because the two are in different components. Use `<div>`s
+      inside the link. Check: an e2e assertion that no `span` on `/lessons`
+      contains a `ul`.
+- [ ] **R3.6 Small improvements.** (a) Search covers only lessons
+      (`routes/search-index.json/+server.ts` loops over `course.lessons`):
+      index `/glossary` (one entry per term) and `/setup` too, and teach
+      `SearchDialog.svelte` to link to them. (b) The shell blocks on
+      `/setup` are bare `<pre>` elements (`routes/setup/+page.svelte:28`)
+      without the copy button every lesson command has. (c) There are no
+      print styles: add a small `@media print` block to `app.css` that
+      hides the header, sidebars and buttons and prints code dark-on-white,
+      so a lesson prints or saves to PDF cleanly.
+- **Done when:** every item has its test, and `make site-verify` and
+  `make site-e2e` pass.
+
+#### R4. Lesson corrections
+
+**Status:** not started. Priority 1 in AGENTS.md: a lesson that does
+something other than what its comments say is a bug.
+
+- [ ] **R4.1 Lesson 17 drops the last record of a file with no final
+      newline.** Reproduced: with `students.db` holding
+      `1,Ann,3.00\n2,Bob,3.50` (no `\n` at the end), "Load" prints
+      "Successfully loaded 1 record(s)" and "Skipped 1 invalid record(s)".
+      `read_line_from_stream` (lines 161-182) treats any line without `\n`
+      as too long; lessons 34 and 35 check `feof(stream)` first. Do the
+      same here. Check: that file in `run_student_record_checks`, expecting
+      2 records.
+- [ ] **R4.2 Lesson 17 accepts `nan` as a GPA.** Reproduced: entering `nan`
+      prints "Student added successfully." and saves `42,Jane Doe,nan`.
+      `strtod` parses it, and `gpa < 0.0 || gpa > 4.0` is false for a NaN.
+      Write the range check so a NaN fails it (`!(gpa >= 0.0 && gpa <=
+      4.0)`), in the interactive path and in `parse_student_record` (line
+      319), with a comment saying why it is written that way. Check: `nan`
+      and `inf` in `run_student_record_checks`.
+- [ ] **R4.3 Lesson 17 dead code.** Read: `clear_input_buffer` is declared
+      (line 67) and defined (line 152) and never called; and the
+      `strchr(first_comma + 1, ',')` test at line 309 cannot be true,
+      because line 295 already rejected a third comma and the second one
+      is now a `\0`. Remove both and any prose in chapter 17 about them.
+- [ ] **R4.4 Lesson 25 uses `strtol` without checking `errno`.** Read:
+      `parse_line_number` (lines 218-231) relies on `value > INT_MAX` to
+      catch overflow. That works where `long` is 64 bits; on a 32-bit
+      system (a 32-bit Raspberry Pi OS, for one) an overflowing input
+      comes back as `LONG_MAX`, which equals `INT_MAX`, and is accepted.
+      Set `errno = 0` and test `errno == ERANGE`, as lesson 17's
+      `parse_int_value` and lesson 26's client do. (Lesson 15, which the
+      comment cites, gets away without it only because its own range is
+      small.) No failing-first check is possible on a 64-bit host;
+      `run_text_editor_check` must still pass.
+- [ ] **R4.5 Lesson 28: use-after-free when a key is updated with its own
+      value.** Reproduced under AddressSanitizer:
+      `ht_insert(ht, "name", ht_search(ht, "name"))` reports
+      heap-use-after-free in `copy_string`, called from `ht_insert` line
+      218, because line 217 frees the old value before copying the new
+      one. Copy first, then free, and say why in the comment. Check: that
+      call as a new case in `tests/test_hash_table.c`.
+- [ ] **R4.6 Lesson 29's example does not print what a reader expects.**
+      Reproduced: `echo "Hello from my own shell!"` (line 219, and chapter
+      29's synced listing) prints the quote marks, because the lesson's
+      `strtok` parser splits on spaces and knows nothing about quoting.
+      Keep the example and say so (it is a good one-line lesson in what a
+      real shell does for you), or drop the quotes. Add the command to
+      `run_tiny_shell_check`.
+- [ ] **R4.7 Lesson 35's status line keeps old characters.** Read:
+      `ui_draw` (lines 744-748) redraws the status window without
+      `werase`, though it erases the input and main windows just below, so
+      going from room 10 to room 1 leaves "Room 10" on screen. The sample
+      map's ids are single digits, so the lesson's own run does not show
+      it. Add `werase(game->status_win)`. Check, if the pseudo-terminal log
+      allows a reliable assertion: a map with rooms 10 and 1 in the
+      sanitizer check's terminal run; otherwise say so in the Done log.
+- [ ] **R4.8 Lesson 26's server cannot be restarted at once, and prints
+      addresses with `inet_ntoa`.** Read: there is no `SO_REUSEADDR`, so a
+      learner who stops the server and starts it again right after a
+      client connected gets "Address already in use"; and line 158 uses
+      `inet_ntoa` (IPv4 only, returns a shared static buffer) while the
+      client teaches `inet_pton`. Add `setsockopt(..., SO_REUSEADDR, ...)`
+      before `bind` with a comment on what it is for, and print with
+      `inet_ntop`. Update chapter 26's prose and the glossary. Check: the
+      smoke check's socket test starts the server twice in a row on one
+      port (run it with `make smoke-linux`, where the wait is real).
+- [ ] **R4.9 Turn `clang-analyzer-security.ArrayBound` back on.** Read:
+      `.clang-tidy` switches the check off for every file because of one
+      idiom, an index taken from `strcspn`, in three places: lesson 17
+      line 172, lesson 25 line 110 and lesson 35 line 159. Lessons 25 and
+      34 already find the newline with `strchr` elsewhere. Rewrite the
+      three, remove the exclusion and its comment, and run `make tidy` with
+      clang-tidy 23. If it still reports something that is not a bug, keep
+      the exclusion and correct the comment to say what really needs it.
+      Do this after R4.1, which changes the same function in lesson 17.
+- **Done when:** each lesson does what its comments say, the new checks fail
+  against the old lessons, and `make verify`, `make smoke-linux` and
+  `make sanitize-linux` pass.
+
+#### R5. Checks and CI
+
+**Status:** not started. None of these weakens a check; several close a gap
+where a check could pass without having run.
+
+- [ ] **R5.1 The sanitizer check can skip lesson 26 where nothing may be
+      skipped.** Read: `run_socket_pair` (`scripts/sanitizer_check.sh:242-281`)
+      treats a server that exits early as "port in use", never reads that
+      run's log, and after five tries prints "Skipping lesson 26" and
+      returns 0, even under `SANITIZERS_REQUIRED=1`. A server that crashes
+      at startup with a sanitizer report therefore passes. Fix: when the
+      server has exited, fail on status 86 or a report in its log, and end
+      with `skip_or_fail`. Prove it on a scratch copy of the server with an
+      overflow before `listen`.
+- [ ] **R5.2 Lesson 31's program is built and never run.** Read:
+      `scripts/smoke_check.sh:795-799` builds `31_project_main`, tests that
+      the file exists and runs `make clean`; `sanitizer_check.sh:337` and
+      `:346` glob `"$P5"/*.c`, which does not reach
+      `31_make_files_for_multi_file_projects/`. Run the program in the
+      smoke check and assert on its output, and build and run it with the
+      sanitizer flags too (through its own Makefile with `CC` and `CFLAGS`
+      set).
+- [ ] **R5.3 `.clangd` uses a different standard from the course.** Read:
+      line 9 is `-std=c23`, while the lessons teach `-std=c17` (D1) and
+      CI's first pass compiles with it, so an editor accepts C23-only code
+      that CI then rejects, against the file's own comment. Use
+      `-std=c17` and fix the comment.
+- [ ] **R5.4 `scripts/pty_run.py` races and can die with a traceback.**
+      Read: the window size is set from the parent after `pty.fork()`
+      (line 64), so the child can reach `initscr()` before the terminal is
+      80x24; and `os.write` at line 78 is not guarded, so typing at a
+      child that has already crashed raises `OSError` instead of reporting
+      the child's status and log. Set the size before the child execs
+      (open the pty first, or set it in the child), and treat a failed
+      write as "the child is gone".
+- [ ] **R5.5 The book is published without waiting for `verify`.** Read:
+      `deploy.yml` runs on every push to `main` alongside `verify.yml`,
+      does not run `scripts/check_book_links.py`, and sets
+      `cancel-in-progress: true` on the Pages group (lines 18-20), which
+      can cancel a deployment half way; GitHub's own Pages workflows use
+      `false`. Publish only after `verify` succeeds on `main` (a
+      `workflow_run` trigger, keeping `workflow_dispatch`), or at least
+      add the link check, and set `cancel-in-progress: false`.
+- [ ] **R5.6 Workflow hygiene.** Read: only `pnpm/action-setup` is pinned
+      to a commit; `taiki-e/install-action@v2` and the `actions/*@vN` steps
+      follow tags that can move. No job has `timeout-minutes`, and
+      `verify.yml` has no `concurrency` group, so superseded runs keep
+      going. Pin every action to a full commit SHA with the version in a
+      comment (look the SHAs up; do not guess), add timeouts and a
+      concurrency group, and note the pins in the yearly "CI upkeep" item.
+- [ ] **R5.7 Nothing watches the site's dependencies for advisories.** The
+      project is in maintenance, so nobody will notice a CVE in `site/`.
+      Dependabot is the wrong tool here: it opens pull requests and bumps
+      versions, and this repository takes neither (work on `main` only;
+      the host contract pins every dependency at its baseline). Add a
+      weekly scheduled workflow that runs `pnpm audit --prod` in `site/`
+      and fails on a high or critical advisory, which emails the
+      maintainer; the fix is then a deliberate pin bump.
+- [ ] **R5.8 Stale comment in the `Makefile`** (lines 78-81): it says CI
+      runs GCC's analyzer "without failing the build while it proves
+      itself". The step has been blocking since 2026-11-20.
+- **Done when:** a crash in any lesson fails the check that runs it, lesson
+  31 runs under the smoke and sanitizer checks, and the book cannot be
+  published from a commit that fails `verify`.
+
+#### R6. Documentation
+
+**Status:** not started.
+
+- [ ] **R6.1 Glossary entries that cite the wrong lesson** (`src/glossary.md`).
+      Read: "Conditional statement" (line 41) lists `switch` and cites
+      lesson 5, which has no `switch` (lesson 16 is its first use; see
+      R7.1); "Buffer" (line 28) cites lesson 6 with an `fgets` example, and
+      `fgets` first appears in lesson 9; "Cast" (line 34) cites lesson 13,
+      but lesson 4 teaches `(double)a / b` (its lines 58-62); "POSIX" (line
+      131) cites lesson 30 and says "Lessons 26-30 use it", when lesson 26
+      is the first and 27 and 28 are plain ISO C. Fix each against the
+      lessons, then read the other entries the same way.
+- [ ] **R6.2 The setup page overstates which lessons need POSIX or
+      ncurses.** Read: `src/setup.md:16-19` and
+      `site/src/routes/setup/+page.svelte:64` say "Lessons 26 to 35"; the
+      lessons that need them are 26, 29 and 30 (POSIX) and 33 and 35
+      (ncurses). 27, 28, 31, 32 and 34 are portable. On the site, take the
+      list from `metadata.ts` so it cannot drift. Also add `git` to the
+      apt, dnf and pacman lines in both: the page tells the reader to
+      `git clone` further down.
+- [ ] **R6.3 `gcc` in the lessons, `cc` everywhere else.** Reproduced by
+      counting: 37 of the 40 lesson files and all 27 solutions give their
+      compile command as `gcc ...`, and lesson 1 says "we will use GCC";
+      the chapters' run sections, the site's generated commands
+      (`COMPILER = 'cc'` in `metadata.ts`), the setup page and the glossary
+      say `cc`, and lessons 36 and 37 use both. On macOS `gcc` is Clang, so
+      `cc` is the honest name. Use `cc` in every "HOW TO COMPILE" comment,
+      have lesson 1 explain that `cc` is the system's C compiler (GCC on
+      Linux, Clang on macOS), then `make sync`. Comments only; record the
+      choice in the Decision log.
+- [ ] **R6.4 Community files.** `README.md:183-185` sends contributors to
+      AGENTS.md, whose rules (commit to `main`, no pull requests) are for
+      the maintainer's own sessions. Add `CONTRIBUTING.md` (how to report
+      a wrong lesson, how to run `make verify`, and the pull-request
+      default from "Needs the maintainer"), `SECURITY.md` (how to report a
+      problem with the site privately) and two issue forms under
+      `.github/ISSUE_TEMPLATE/` (a lesson correction; a site bug). Point
+      the README at them.
+- **Done when:** the glossary, the setup pages and the lessons agree with
+  each other, and an outside contributor is told what to do in a file
+  written for them.
+
+#### R7. Curriculum improvements (no new lessons)
+
+**Status:** not started. These change what existing lessons teach, so they
+need more care than a correction: keep each addition short, use only what
+the course has taught by that lesson, and update the chapter prose, the
+exercises if they are affected, and the glossary.
+
+- [ ] **R7.1 Explain five things the course uses but never teaches.** Check
+      each claim with `grep` first.
+  - `switch`: first used in lesson 16 with a one-line comment (line 108)
+    and used in five later lessons. Explain `case`, `break`, fall-through
+    and `default` where it first appears, and give it a glossary entry.
+  - `typedef`: first used in lesson 17 (line 51) and in seven later
+    lessons; the glossary has no entry.
+  - `const`: in parameters from lesson 16 (`const char *text`, line 46)
+    onward; never explained, no glossary entry.
+  - `snprintf`: in no lesson at all. Show it as the bounded way to build a
+    string in whichever lesson first formats into a buffer or uses
+    `strcat` (AGENTS.md priority 3: say what to use instead).
+  - Undefined, unspecified and implementation-defined behaviour: lesson 37
+    covers only the first, and neither other term appears in any lesson
+    or in the glossary. Add a short section to lesson 37 that tells the
+    three apart; lesson 23's read of `data.i` after storing a `double`
+    (its lines 121-124) is a ready example of a result that depends on the
+    implementation. Check the C17 wording before naming its category.
+- [ ] **R7.2 Point to the sanitizers before Part 6.** Lesson 36 is the
+      first to explain `-g` and `-fsanitize=address,undefined`, after the
+      reader has met pointers (10), `malloc` (13) and linked lists (20).
+      Chapter 13's third exercise already uses `-fsanitize=address -g`;
+      the lessons themselves say nothing. Add a short note to the "How to
+      Compile and Run" sections of chapters 10, 13 and 20, and the
+      matching lesson comments: if the program crashes or prints garbage,
+      rebuild with those flags, and lesson 36 explains the report.
+- [ ] **R7.3 Worked solutions for Part 2** (chapters 10-15, 18 files). This
+      is the first slice of the unfinished **Exercise solutions** item in
+      the course content track (Later, P3), which has the conventions and
+      the checks each solution needs. Part 2 comes first because pointers,
+      structs, `malloc` and file I/O are where beginners get stuck. Tick
+      it here and update that item's `Remaining:` line.
+- **Done when:** a reader meets no keyword or library call that the course
+  has not explained by that point, and Part 2's exercises have solutions on
+  the site.
+
+### Checked and dropped
+
+Claims from the review that did not survive a second look. Do not redo them.
+
+- **`noindex` on the error page.** Error pages are served with their 4xx or
+  5xx status, which already keeps them out of search indexes.
+- **`IPAddressDeny` / `IPAddressAllow` on `umami.service`.** It already
+  listens on 127.0.0.1 only; the exposure in R1.3 is to local processes,
+  which those settings would not change.
+- **Dependabot.** See R5.7.
+- **"A partial `accounts.env` gets through a deploy."** It does not: the
+  candidate check requests `/api/account`. What is wrong is the startup
+  behaviour and the docs (R2.3).
+- **"`fgets` is not taught until lesson 14."** Lesson 9 uses it first
+  (R6.1 has the corrected citation).
+
+---
+
 ## Phase W: cfromthegroundup.com
 
 ### Vision
@@ -113,7 +636,7 @@ site reaches parity (see D6).
 | Language | TypeScript (strict) |
 | Styling | Tailwind CSS **4** (CSS-first config) |
 | Database | PostgreSQL **18** + Drizzle ORM / drizzle-kit |
-| Runtime | Node (LTS, 24.x) via `@sveltejs/adapter-node` |
+| Runtime | Node 26.13.1 (the host's platform contract, 2026-11-21) via `@sveltejs/adapter-node` |
 | Edge / TLS | Caddy reverse proxy on the same Ubuntu server, behind Cloudflare DNS |
 
 Do not swap any of these without the maintainer's approval. These tools change
@@ -699,8 +1222,9 @@ the lessons it serves.
       each compiles warning-free under Clang and GCC in C17 and C23, is
       clean under clang-tidy and GCC's analyzer, and has output assertions
       in `run_exercise_checks`.
-      Remaining: Parts 2-6, chapters 10-38 (87 solutions). Do a part at a
-      time; each chapter needs its three files, its lines in
+      Remaining: Parts 2-6, chapters 10-38 (87 solutions). Part 2 (chapters
+      10-15) is planned as R7.3 in Phase R; Parts 3-6 are not planned. Do a
+      part at a time; each chapter needs its three files, its lines in
       `run_exercise_checks`, and the linking paragraph at the end of the
       chapter. Lessons 26-30 need POSIX, and 33 and 35 a terminal, so their
       solutions need the same special cases the lessons have in the checks.
@@ -804,6 +1328,23 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: Phase R, the review follow-up.** After a review of the
+  whole repository the maintainer asked for a phase in this file covering
+  everything it found to fix or improve, "so that future AI agents can read
+  the BUILD.md file and do everything found in the review that should be
+  done and implement whatever strategic recommendations you found". That is
+  Phase R. The course is still complete at v2.0.0: Phase R adds no lesson,
+  renames nothing, adds no dependency and changes none of D1-D10. The
+  request was read as the go-ahead for R7 (explaining `switch`, `typedef`,
+  `const`, `snprintf` and the kinds of non-portable behaviour inside
+  existing lessons, earlier pointers to the sanitizers, and Part 2's
+  exercise solutions), which is more than a correction. It was **not** read
+  as a go-ahead for anything on the server, for the Content expansion
+  ideas, or for W8+; those still wait for an explicit yes. Two of the
+  review's suggestions were replaced rather than adopted: Dependabot (it
+  opens pull requests and bumps pinned versions; R5.7 audits on a schedule
+  instead) and firewall settings on `umami.service` (R1.3 removes the
+  default password instead).
 - **2026-11-22: the project is complete at v2.0.0.** The maintainer
   declared the course finished and asked for a final release. It is
   v2.0.0, not v1.0.0: a `v1.0.0` tag and GitHub release already existed
@@ -919,6 +1460,17 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** Wrote Phase R from the 2026-11-30 review: 7 milestones,
+  41 items, each naming its files and lines, the fix and the check to add
+  first. Nothing was fixed yet except this file's Tech stack table, which
+  still said Node 24. Every finding was checked against `145f911` before it
+  went in. Reproduced with builds: lesson 17 saving `nan` as a GPA and
+  dropping a last line with no newline, lesson 28's use-after-free on a
+  self-update (AddressSanitizer), lesson 29 printing the quote marks, and
+  shellcheck's SC1087 in `provision.sh`. The rest were read in the code.
+  Five claims did not hold and are listed under "Checked and dropped".
+  **Now**, the Milestones table and AGENTS.md's status section point at
+  the phase. Docs only; checked with `make verify GCC=gcc-16`.
 - **2026-11-22:** Released v2.0.0, the final release. **Now** says the
   project is complete and lists the optional maintainer steps and what was
   not built; the Milestones table, AGENTS.md and the README say the same,

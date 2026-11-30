@@ -27,6 +27,10 @@ security fix in the site's dependencies. Anything bigger is a new product
 decision and needs the maintainer (see below). BUILD.md's **Now** lists what
 was left unbuilt and the optional maintainer steps.
 
+A review on 2026-11-30 left a list of such corrections, plus hardening of
+the site and its deploy scripts: **BUILD.md, Phase R**. It is the open work,
+and its "How to work this phase" section says how to take an item.
+
 The site, **https://cfromthegroundup.com**, is the main way to take the
 course. Its stack is SvelteKit 3, Svelte 5, TypeScript, Tailwind CSS 4,
 PostgreSQL 18 with Drizzle, adapter-node and Caddy.
