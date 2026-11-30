@@ -1,11 +1,17 @@
 <script lang="ts">
-	import { COMPILER_NAME, shortLink } from '#lib/compiler-explorer.js';
+	import { COMPILER_NAME, lessonLink } from '#lib/compiler-explorer.js';
 
 	// Opens the lesson in Compiler Explorer with its flags and example
 	// arguments, ready to compile and run.
 	let { fileHref, options, args }: { fileHref: string; options: string; args: string } = $props();
 
 	let state = $state<'idle' | 'opening' | 'failed'>('idle');
+
+	// A failure message belongs to the lesson it happened on.
+	$effect.pre(() => {
+		void fileHref;
+		state = 'idle';
+	});
 
 	async function open() {
 		// Open the tab now, while the click still counts as a user action, so
@@ -15,11 +21,11 @@
 		if (tab) tab.opener = null;
 		state = 'opening';
 		try {
-			const response = await fetch(fileHref);
-			if (!response.ok) throw new Error(String(response.status));
-			const url = await shortLink({ source: await response.text(), options, args });
-			if (tab) tab.location.href = url;
-			else window.location.href = url;
+			const url = await lessonLink(fileHref, { options, args });
+			// A blocked pop-up (no tab) opens it here instead; a tab the
+			// learner closed while waiting means they changed their mind.
+			if (!tab) window.location.href = url;
+			else if (!tab.closed) tab.location.href = url;
 			state = 'idle';
 		} catch {
 			tab?.close();

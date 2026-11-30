@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { excerpt } from './text.js';
+import { capitalize, countWord, excerpt } from './text.js';
 
 describe('excerpt', () => {
 	it('keeps short text as it is, with whitespace collapsed', () => {
@@ -17,5 +17,14 @@ describe('excerpt', () => {
 
 	it('drops trailing punctuation before the ellipsis', () => {
 		expect(excerpt('One, two, three, four, five', 17)).toBe('One, two, three…');
+	});
+});
+
+describe('countWord', () => {
+	it('spells out small counts and leaves larger ones as digits', () => {
+		expect(countWord(6)).toBe('six');
+		expect(capitalize(countWord(6))).toBe('Six');
+		expect(countWord(10)).toBe('ten');
+		expect(countWord(38)).toBe('38');
 	});
 });

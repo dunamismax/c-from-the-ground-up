@@ -42,15 +42,23 @@ export function clientState({ source, options, args }: OnlineLesson) {
 	};
 }
 
+/**
+ * How long "Try it online" waits for this site's lesson file and Compiler
+ * Explorer's shortener, together, before it gives up and says so.
+ */
+export const TIMEOUT_MS = 15_000;
+
 /** Create a Compiler Explorer short link for the lesson. */
 export async function shortLink(
 	lesson: OnlineLesson,
-	fetcher: typeof fetch = fetch
+	fetcher: typeof fetch = fetch,
+	signal: AbortSignal = AbortSignal.timeout(TIMEOUT_MS)
 ): Promise<string> {
 	const response = await fetcher(SHORTENER, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', accept: 'application/json' },
-		body: JSON.stringify(clientState(lesson))
+		body: JSON.stringify(clientState(lesson)),
+		signal
 	});
 	if (!response.ok) throw new Error(`Compiler Explorer answered ${response.status}`);
 	const body: unknown = await response.json();
@@ -59,4 +67,20 @@ export async function shortLink(
 		throw new Error('Compiler Explorer did not return a link');
 	}
 	return url;
+}
+
+/**
+ * Fetch the lesson file from this site, then make its short link. Rejects
+ * when either request fails or both together take longer than `timeoutMs`.
+ */
+export async function lessonLink(
+	fileHref: string,
+	{ options, args }: Omit<OnlineLesson, 'source'>,
+	fetcher: typeof fetch = fetch,
+	timeoutMs = TIMEOUT_MS
+): Promise<string> {
+	const signal = AbortSignal.timeout(timeoutMs);
+	const response = await fetcher(fileHref, { signal });
+	if (!response.ok) throw new Error(`${fileHref} answered ${response.status}`);
+	return shortLink({ source: await response.text(), options, args }, fetcher, signal);
 }

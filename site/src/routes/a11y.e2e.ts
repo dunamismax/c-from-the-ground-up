@@ -44,7 +44,7 @@ test('the search dialog with results has no detectable WCAG 2.2 AA violations', 
 	await page.goto('/');
 	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 	await page.getByRole('button', { name: 'Search the course' }).click();
-	await page.getByRole('combobox', { name: 'Search lessons' }).fill('pointer');
+	await page.getByRole('combobox', { name: 'Search the course' }).fill('pointer');
 	await expect(page.getByRole('option').first()).toBeVisible();
 	const results = await new AxeBuilder({ page })
 		.include('dialog')

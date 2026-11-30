@@ -73,10 +73,15 @@
 			<div class="mt-4"><LessonBadges meta={lesson.meta} /></div>
 		</header>
 
-		<details class="mb-8 max-w-prose rounded-lg border border-line bg-raised px-4 py-2.5 xl:hidden">
-			<summary class="cursor-pointer text-sm font-medium">On this page</summary>
-			<div class="mt-3 mb-1"><TableOfContents entries={lesson.toc} /></div>
-		</details>
+		<!-- Keyed by lesson, so moving to the next lesson starts it closed. -->
+		{#key lesson.slug}
+			<details
+				class="mb-8 max-w-prose rounded-lg border border-line bg-raised px-4 py-2.5 xl:hidden"
+			>
+				<summary class="cursor-pointer text-sm font-medium">On this page</summary>
+				<div class="mt-3 mb-1"><TableOfContents entries={lesson.toc} heading={false} /></div>
+			</details>
+		{/key}
 
 		{#each lesson.segments as segment, i (i)}
 			{#if segment.kind === 'html'}

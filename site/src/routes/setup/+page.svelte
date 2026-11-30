@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CopyButton from '#lib/components/CopyButton.svelte';
 	import PageMeta from '#lib/components/PageMeta.svelte';
 	import { GITHUB_URL } from '#lib/site.js';
 	import type { PageProps } from './$types';
@@ -22,13 +23,21 @@
 	description="Install a C compiler on macOS, Linux or Windows (WSL), get the lesson files, and compile and run your first program."
 />
 
+<!-- Commands to type, with a copy button, as on the lesson pages (RunPanel). -->
 {#snippet shell(lines: string[])}
-	<!-- A scrollable region must be reachable by keyboard (WCAG 2.1.1). -->
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<pre class="shiki" tabindex="0"><code
-			>{#each lines as line (line)}<span class="text-code-muted select-none"
-					>$ </span>{`${line}\n`}{/each}</code
-		></pre>
+	<div
+		class="not-prose my-5 flex items-start gap-2 rounded-lg border border-code-line bg-code py-3 pr-2 pl-4"
+	>
+		<!-- A scrollable region must be reachable by keyboard (WCAG 2.1.1). -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<pre
+			tabindex="0"
+			class="min-w-0 flex-1 overflow-x-auto font-mono text-[0.8125rem] leading-relaxed text-code-ink"><code
+				>{#each lines as line (line)}<span class="text-code-muted select-none"
+						>$ </span>{`${line}\n`}{/each}</code
+			></pre>
+		<CopyButton getText={() => lines.join('\n') + '\n'} label="Copy" />
+	</div>
 {/snippet}
 
 <div

@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 is done in code (not deployed), R3-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R3](#r3-site-interface-corrections) (site interface corrections), then R4-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R4](#r4-lesson-corrections) (lesson corrections), then R5-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
-| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 reaches the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
-| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 changes the site's server code and waits for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) and R2 (site server hardening, not deployed): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
+| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed: `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -45,7 +45,7 @@ as a record; it is not planned.
 | --- | --- |
 | [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done and applied on the server; R1.7 needs a decision |
 | [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done in code; not deployed |
-| [R3. Site interface corrections](#r3-site-interface-corrections) | Not started |
+| [R3. Site interface corrections](#r3-site-interface-corrections) | Done in code; not deployed |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Not started |
 | [R5. Checks and CI](#r5-checks-and-ci) | Not started |
 | [R6. Documentation](#r6-documentation) | Not started |
@@ -412,17 +412,25 @@ the old code; how each was shown is under the item.
 
 #### R3. Site interface corrections
 
-**Status:** not started. Check each in a browser against `node build`, at
-phone width and in both themes where layout changes (AGENTS.md).
+**Status:** done 2026-11-30, in code; not deployed. Each item has an e2e
+or unit test that failed against the old code (8 new e2e tests were run
+against the old components and all failed; the print and copy-button tests
+against the old `app.css` and setup page). The setup page, whose layout
+changed, was checked against `node build` at phone width in both themes.
 
-- [ ] **R3.1 "Five parts" in a six-part course.** Read:
+- [x] **R3.1 "Five parts" in a six-part course.** Read:
       `routes/lessons/+page.svelte:23` says "Five parts, taken in order"
       seven lines under a description that says six; `routes/about/
       +page.svelte:18-20` ends the course at the text adventure and leaves
       out Part 6; `routes/home.e2e.ts:10` only looks for parts 1-5. Take
       the number from `data.parts.length` so it cannot go stale again, and
       make the e2e test check every part the course has.
-- [ ] **R3.2 "On this page" stops following after moving between lessons.**
+      Done 2026-11-30: `countWord()` in `#lib/text.js` spells the count; the
+      lessons page (heading and description) and the home page take it
+      from `data.parts.length`. The about page now ends the course with
+      Part 6. `home.e2e.ts` reads the number of parts from `src/SUMMARY.md`
+      and checks the home page, `/lessons` and `/about` against it.
+- [x] **R3.2 "On this page" stops following after moving between lessons.**
       Read: `TableOfContents.svelte:9-23` creates its
       `IntersectionObserver` in `onMount`, but going from one lesson to the
       next (PrevNext, the sidebar, `j` / `k`) reuses the component with new
@@ -435,27 +443,46 @@ phone width and in both themes where layout changes (AGENTS.md).
       its heading. Check: an e2e that opens lesson 1, follows "next",
       scrolls, and finds `aria-current="location"` on a heading of lesson
       2; and one that finds no duplicate ids on a lesson page.
-- [ ] **R3.3 Interface state survives a lesson-to-lesson move.** Read: the
+      Done 2026-11-30: the observer lives in an `$effect` on `entries`;
+      each instance's heading id comes from `$props.id()`, and the phone
+      copy (`heading={false}`) is labelled with `aria-label` instead of
+      repeating "On this page". Both tests are in
+      `routes/lessons/lesson-page.e2e.ts` (the duplicate-id one on lessons
+      1, 26 and 31). `lessons.e2e.ts` found the TOC by the old fixed id and
+      now finds it by name.
+- [x] **R3.3 Interface state survives a lesson-to-lesson move.** Read: the
       same reuse leaves the phone "Course contents" panel open
       (`CourseSidebar.svelte:9`), the phone "On this page" `<details>` open,
       and "Try it online" showing its failure message
       (`TryOnline.svelte:8`) on the next lesson. Reset them when the slug
       changes. Check: an e2e at phone width that opens the outline, taps
       another lesson and finds it closed.
-- [ ] **R3.4 "Try it online" can wait forever.** Read: neither the fetch of
+      Done 2026-11-30: `CourseSidebar` and `TryOnline` reset their state in
+      an `$effect.pre` on the lesson; the phone `<details>` is inside a
+      `{#key lesson.slug}`. Three phone-width e2e tests (outline, "On this
+      page", a failed "Try it online") each failed on the old code.
+- [x] **R3.4 "Try it online" can wait forever.** Read: neither the fetch of
       the lesson file (`TryOnline.svelte:18`) nor the shortener call
       (`compiler-explorer.ts:50`) has a timeout, so a stalled request
       leaves the button disabled on "Opening Compiler Explorer..." and a
       blank tab open. Add `AbortSignal.timeout(...)` to both, and use the
       new tab only if it is still open (`tab && !tab.closed`, line 21).
       Check: a spec with a fetcher that never answers.
-- [ ] **R3.5 Invalid nesting in `LessonCard.svelte`.** Read: line 29 wraps
+      Done 2026-11-30: `lessonLink()` in `compiler-explorer.ts` fetches the
+      file and calls the shortener under one `AbortSignal.timeout` (15 s);
+      `TryOnline` uses the tab only while it is open, the current page only
+      when the pop-up was blocked, and does nothing when the learner closed
+      the tab. Specs: a fetcher that never answers, for the file and for
+      the shortener, rejects.
+- [x] **R3.5 Invalid nesting in `LessonCard.svelte`.** Read: line 29 wraps
       `<LessonBadges>`, which renders a `<ul>` (`LessonBadges.svelte:45`),
       in a `<span>`. A list may not sit inside a span; Svelte does not
       notice because the two are in different components. Use `<div>`s
       inside the link. Check: an e2e assertion that no `span` on `/lessons`
       contains a `ul`.
-- [ ] **R3.6 Small improvements.** (a) Search covers only lessons
+      Done 2026-11-30, checked on `/lessons` and `/parts/4` (Part 1's cards
+      have no badges, so no list).
+- [x] **R3.6 Small improvements.** (a) Search covers only lessons
       (`routes/search-index.json/+server.ts` loops over `course.lessons`):
       index `/glossary` (one entry per term) and `/setup` too, and teach
       `SearchDialog.svelte` to link to them. (b) The shell blocks on
@@ -464,6 +491,22 @@ phone width and in both themes where layout changes (AGENTS.md).
       print styles: add a small `@media print` block to `app.css` that
       hides the header, sidebars and buttons and prints code dark-on-white,
       so a lesson prints or saves to PDF cleanly.
+      Done 2026-11-30. (a) Search documents now carry their page path and a
+      label; the glossary is indexed one document per term (each term's
+      `<li>` gets an id, `term-<slug>`, from `renderMarkdownPage`) and the
+      site's `/setup` page, which is Svelte rather than `src/setup.md`, is
+      indexed from its own prerendered HTML, one document per `<h2 id>`
+      section (`html-sections.ts`). The dialog says "Search the course".
+      (b) The setup page's command blocks use the lesson pages' layout and
+      `CopyButton`; `.prose pre` no longer styles a `pre` inside
+      `.not-prose`, which had drawn a second frame. (c) `@media print` in
+      `app.css`: light tokens in both themes, the site header, footer,
+      sidebars, navigation, dialogs and buttons hidden, code black on
+      white and wrapped. Tests: search lands on `/glossary#term-bitmask`
+      and `/setup#macos`; every setup command has a copy button that copies
+      it; in print media a dark-theme lesson has no visible button and
+      white code with black tokens. Specs for term anchors and the HTML
+      splitter.
 - **Done when:** every item has its test, and `make site-verify` and
   `make site-e2e` pass.
 
@@ -1430,6 +1473,19 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: choices made while doing R3.**
+  - **The setup page is indexed from its own HTML.** `/setup` is a Svelte
+    page, not `src/setup.md`, so the search index fetches it while
+    prerendering and splits it at its `<h2 id>` headings, rather than
+    keeping a hand-written copy of its text that could drift.
+  - **Glossary terms have anchors** (`term-<slug>`) on the site only; the
+    book's glossary is unchanged.
+  - **"Try it online" gives up after 15 s** for the file and the shortener
+    together. If the learner closes the blank tab while waiting, nothing
+    opens; if the pop-up was blocked, the current page goes to Compiler
+    Explorer, as before.
+  - **Print hides every button and navigation** rather than marking
+    elements one by one, so a new control is hidden in print by default.
 - **2026-11-30: choices made while doing R2.**
   - **The server learns the lesson list from `src/SUMMARY.md` at build
     time** through a Vite `?raw` import, parsed by the same `parseSummary`
@@ -1603,6 +1659,18 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R3, site interface corrections, done in code (details
+  under each item). The part count comes from the course data and the
+  about page includes Part 6; "On this page" follows client-side
+  navigation and has unique ids; the phone outline, the phone "On this
+  page" and a "Try it online" failure reset on the next lesson; "Try it
+  online" times out; lesson cards nest validly; search covers glossary
+  terms and the setup guide; setup commands have copy buttons; lessons
+  print cleanly. 11 new e2e tests (each shown to fail on the old code)
+  and new specs; the whole e2e suite (86 tests) and
+  `make verify GCC=gcc-16` pass. The setup page was checked in the
+  browser at phone width in both themes, which found the double frame
+  around its commands (fixed). Not deployed.
 - **2026-11-30:** R2, site server hardening, done in code (details and the
   failing-first evidence under each item). `/api/progress` accepts only
   the course's lessons; the rate limiter keeps renewed windows, counts

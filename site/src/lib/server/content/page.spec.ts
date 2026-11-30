@@ -57,4 +57,18 @@ describe('the glossary', () => {
 		expect(links.length).toBeGreaterThan(50);
 		for (const slug of links) expect(slugs, slug).toContain(slug);
 	});
+
+	it('gives every term an anchor that search can point at', async () => {
+		const page = await loadMarkdownPage('glossary.md');
+		expect(page.terms.length).toBeGreaterThan(100);
+		const ids = page.terms.map((term) => term.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		for (const id of ids) expect(page.html).toContain(`<li id="${id}">`);
+		expect(page.terms.find((term) => term.term === 'Pointer arithmetic')).toMatchObject({
+			id: 'term-pointer-arithmetic',
+			section: 'p'
+		});
+		const argc = page.terms.find((term) => term.id === 'term-argc-and-argv');
+		expect(argc?.text).toMatch(/^The two parameters of main/);
+	});
 });

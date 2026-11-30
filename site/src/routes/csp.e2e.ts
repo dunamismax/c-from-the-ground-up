@@ -40,7 +40,7 @@ test('search and the theme toggle run without CSP violations', async ({ page }) 
 	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 	await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
 	await page.getByRole('button', { name: 'Search the course' }).click();
-	await page.getByRole('combobox', { name: 'Search lessons' }).fill('pointer');
+	await page.getByRole('combobox', { name: 'Search the course' }).fill('pointer');
 	await expect(page.getByRole('option').first()).toBeVisible();
 	await page.keyboard.press('Escape');
 	await page.getByRole('button', { name: 'Mark complete' }).click();

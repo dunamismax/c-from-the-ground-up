@@ -9,6 +9,13 @@
 	let open = $state(false);
 	let outline: HTMLElement | undefined = $state();
 
+	// On a phone the outline is open when the learner picks another lesson
+	// from it; the new lesson starts with it closed.
+	$effect.pre(() => {
+		void current;
+		open = false;
+	});
+
 	// Bring the current lesson into view in the sidebar's own scroll area
 	// (never the page's) whenever the lesson changes.
 	$effect(() => {

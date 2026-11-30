@@ -16,8 +16,9 @@
 	<div class="prose mt-8">
 		<p>
 			C From The Ground Up is a free, progressive course in the C programming language. It starts
-			with a program that prints one line and ends in systems programming: sockets, threads, a tiny
-			shell, and a terminal text adventure you build yourself.
+			with a program that prints one line and goes on to systems programming: sockets, threads, a
+			tiny shell, and a terminal text adventure you build yourself. It ends with the tools that keep
+			C correct: a debugger and sanitizers, undefined behavior, and testing.
 		</p>
 
 		<h2 id="how-it-is-made">How it is made</h2>

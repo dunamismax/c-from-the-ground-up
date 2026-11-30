@@ -6,7 +6,6 @@
 	import {
 		INDEX_OPTIONS,
 		QUERY_OPTIONS,
-		resultHref,
 		SEARCH_INDEX_PATH,
 		type SearchDocument,
 		type SearchResultFields
@@ -21,7 +20,7 @@
 	let query = $state('');
 	let active = $state(0);
 
-	type Result = SearchResultFields & { href: string };
+	type Result = SearchResultFields & { id: string };
 	let results = $state<Result[]>([]);
 
 	async function loadIndex() {
@@ -53,11 +52,7 @@
 			.slice(0, 12)
 			.map((hit) => {
 				const fields = hit as unknown as SearchResultFields;
-				return {
-					...fields,
-					id: String(hit.id),
-					href: resultHref({ slug: fields.slug, id: String(hit.id) })
-				};
+				return { ...fields, id: String(hit.id) };
 			});
 	}
 
@@ -78,14 +73,21 @@
 		searchUi.open = false;
 	}
 
+	/** The page a result points at (its id is `<path>` or `<path>#<anchor>`). */
+	function target(result: Result) {
+		const [path, fragment] = result.id.split('#');
+		if (path === '/glossary')
+			return fragment ? resolve(`/glossary#${fragment}`) : resolve('/glossary');
+		if (path === '/setup') return fragment ? resolve(`/setup#${fragment}`) : resolve('/setup');
+		const slug = path.slice('/lessons/'.length);
+		return fragment
+			? resolve(`/lessons/[slug]#${fragment}`, { slug })
+			: resolve('/lessons/[slug]', { slug });
+	}
+
 	async function choose(result: Result) {
 		close();
-		const fragment = result.id.includes('#') ? result.id.slice(result.id.indexOf('#') + 1) : '';
-		await goto(
-			fragment
-				? resolve(`/lessons/[slug]#${fragment}`, { slug: result.slug })
-				: resolve('/lessons/[slug]', { slug: result.slug })
-		);
+		await goto(target(result));
 	}
 
 	function onKeydown(event: KeyboardEvent) {
@@ -133,8 +135,8 @@
 			oninput={search}
 			onkeydown={onKeydown}
 			type="text"
-			placeholder="Search lessons: pointers, malloc, sockets..."
-			aria-label="Search lessons"
+			placeholder="Search the course: pointers, malloc, WSL..."
+			aria-label="Search the course"
 			role="combobox"
 			aria-expanded={results.length > 0}
 			aria-controls="search-results"
@@ -173,7 +175,7 @@
 			<p class="px-3 py-6 text-center text-sm text-muted">Loading the index&hellip;</p>
 		{:else if results.length === 0}
 			<p class="px-3 py-6 text-center text-sm text-muted">
-				No lessons mention &ldquo;{query.trim()}&rdquo;.
+				Nothing in the course mentions &ldquo;{query.trim()}&rdquo;.
 			</p>
 		{/if}
 		<ul
@@ -193,10 +195,8 @@
 					onclick={() => void choose(result)}
 					onmousemove={() => (active = i)}
 				>
-					<span class="block text-xs font-medium text-muted">
-						Lesson {result.number}: {result.lessonTitle}
-					</span>
-					<span class="block font-semibold">{result.heading || result.lessonTitle}</span>
+					<span class="block text-xs font-medium text-muted">{result.context}</span>
+					<span class="block font-semibold">{result.heading || result.pageTitle}</span>
 					{#if result.excerpt}
 						<span class="mt-0.5 line-clamp-2 block text-sm text-muted">{result.excerpt}</span>
 					{/if}

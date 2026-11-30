@@ -51,7 +51,7 @@ test('progress: mark a lesson complete and continue where you left off', async (
 test('search finds a topic and opens the section', async ({ page }) => {
 	await open(page, '/');
 	await page.keyboard.press('/');
-	const box = page.getByRole('combobox', { name: 'Search lessons' });
+	const box = page.getByRole('combobox', { name: 'Search the course' });
 	await expect(box).toBeFocused();
 	await box.fill('malloc');
 	const results = page.getByRole('listbox', { name: 'Results' });
@@ -61,13 +61,34 @@ test('search finds a topic and opens the section', async ({ page }) => {
 	await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('search finds glossary terms and the setup guide', async ({ page }) => {
+	await open(page, '/');
+	await page.keyboard.press('/');
+	const box = page.getByRole('combobox', { name: 'Search the course' });
+	const results = page.getByRole('listbox', { name: 'Results' });
+
+	await box.fill('bitmask');
+	const term = results.getByRole('option', { name: /Glossary\s*Bitmask/ });
+	await expect(term).toBeVisible();
+	await term.click();
+	await expect(page).toHaveURL('/glossary#term-bitmask');
+	await expect(page.locator('#term-bitmask')).toContainText('A value whose bits select other bits');
+
+	await page.keyboard.press('/');
+	await box.fill('xcode-select');
+	const setup = results.getByRole('option', { name: /Setup guide\s*macOS/ });
+	await expect(setup).toBeVisible();
+	await setup.click();
+	await expect(page).toHaveURL('/setup#macos');
+});
+
 test('search opens from the header and closes with Escape', async ({ page }) => {
 	await open(page, '/lessons');
 	await page.getByRole('button', { name: 'Search the course' }).click();
-	const box = page.getByRole('combobox', { name: 'Search lessons' });
+	const box = page.getByRole('combobox', { name: 'Search the course' });
 	await expect(box).toBeFocused();
 	await box.fill('zzzzqqq');
-	await expect(page.getByText('No lessons mention')).toBeVisible();
+	await expect(page.getByText('Nothing in the course mentions')).toBeVisible();
 	await box.press('Escape');
 	await expect(page.getByRole('dialog')).toBeHidden();
 });

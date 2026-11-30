@@ -4,6 +4,7 @@
 	import PageMeta from '#lib/components/PageMeta.svelte';
 	import ProgressBar from '#lib/components/ProgressBar.svelte';
 	import { progress } from '#lib/progress/progress.svelte.js';
+	import { capitalize, countWord } from '#lib/text.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -13,15 +14,17 @@
 
 <PageMeta
 	title="All lessons"
-	description="The whole course: 38 lessons in six parts, from Hello World to sockets, threads, ncurses, a capstone text adventure, debugging and testing."
+	description="The whole course: {allLessons.length} lessons in {countWord(
+		data.parts.length
+	)} parts, from Hello World to sockets, threads, ncurses, a capstone text adventure, debugging and testing."
 />
 
 <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6">
 	<header class="max-w-prose">
 		<h1 class="text-title font-bold">The course</h1>
 		<p class="mt-4 text-lg text-muted">
-			Five parts, taken in order. Each lesson is one small C program you read, compile and run; the
-			comments in the code are the lesson.
+			{capitalize(countWord(data.parts.length))} parts, taken in order. Each lesson is one small C program
+			you read, compile and run; the comments in the code are the lesson.
 		</p>
 		<p class="mt-3 text-sm text-muted">
 			Want every file at once? <a

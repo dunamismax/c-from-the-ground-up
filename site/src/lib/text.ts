@@ -8,3 +8,27 @@ export function excerpt(text: string, max: number): string {
 	const cut = space > max / 2 ? clean.slice(0, space) : clean.slice(0, max - 1);
 	return `${cut.replace(/[\s,.;:!?-]+$/, '')}…`;
 }
+
+const COUNT_WORDS = [
+	'zero',
+	'one',
+	'two',
+	'three',
+	'four',
+	'five',
+	'six',
+	'seven',
+	'eight',
+	'nine',
+	'ten'
+];
+
+/** A count as a word for prose ("six"), or as digits above ten. */
+export function countWord(count: number): string {
+	return COUNT_WORDS[count] ?? String(count);
+}
+
+/** `text` with its first letter in upper case. */
+export function capitalize(text: string): string {
+	return text.charAt(0).toUpperCase() + text.slice(1);
+}

@@ -1,4 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { parseSummary } from '../lib/server/content/summary.js';
+import { capitalize, countWord } from '../lib/text.js';
+
+// The course's parts, from the book's table of contents.
+const PARTS = parseSummary(
+	readFileSync(new URL('../../../src/SUMMARY.md', import.meta.url), 'utf8')
+).length;
 
 test('the landing page pitches the course and starts lesson 1', async ({ page }) => {
 	await page.goto('/');
@@ -7,7 +15,11 @@ test('the landing page pitches the course and starts lesson 1', async ({ page })
 
 	// The curriculum overview lists every part.
 	const path = page.getByRole('region', { name: 'The path' });
-	for (let part = 1; part <= 5; part++) {
+	expect(PARTS).toBeGreaterThanOrEqual(6);
+	await expect(
+		path.getByText(`${capitalize(countWord(PARTS))} parts, each building`)
+	).toBeVisible();
+	for (let part = 1; part <= PARTS; part++) {
 		await expect(path.getByText(`Part ${part}`, { exact: true })).toBeVisible();
 	}
 
@@ -130,4 +142,19 @@ test('pages have Open Graph images, and lessons have their own', async ({ page, 
 		expect(response.headers()['content-type']).toBe('image/png');
 	}
 	expect((await request.get('/og/99-no-such-lesson.png')).status()).toBe(404);
+});
+
+test('the lessons page counts the parts the course has', async ({ page }) => {
+	await page.goto('/lessons');
+	await expect(
+		page.getByText(`${capitalize(countWord(PARTS))} parts, taken in order.`)
+	).toBeVisible();
+	for (let part = 1; part <= PARTS; part++) {
+		await expect(page.locator(`#part-${part}`)).toBeVisible();
+	}
+});
+
+test('the about page describes the whole course, Part 6 included', async ({ page }) => {
+	await page.goto('/about');
+	await expect(page.getByText('tools that keep C correct')).toBeVisible();
 });

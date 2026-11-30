@@ -96,7 +96,9 @@ test('a lesson with worked solutions keeps them closed until asked', async ({ pa
 	// stays on the page.
 	await expect(page.locator('.prose a[href="/lessons/06-loops#solutions"]')).toHaveCount(1);
 	await expect(
-		page.locator('nav[aria-labelledby="toc-heading"] a[href="#solutions"]')
+		page
+			.getByRole('navigation', { name: 'On this page', includeHidden: true })
+			.locator('a[href="#solutions"]')
 	).not.toHaveCount(0);
 
 	// A lesson without solutions has no such section.

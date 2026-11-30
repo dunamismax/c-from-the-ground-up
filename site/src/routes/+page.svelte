@@ -3,6 +3,7 @@
 	import PageMeta from '#lib/components/PageMeta.svelte';
 	import { BOOK_URL, GITHUB_URL } from '#lib/site.js';
 	import { courseJsonLd } from '#lib/structured-data.js';
+	import { capitalize, countWord } from '#lib/text.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -107,7 +108,8 @@
 	<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
 		<h2 id="curriculum-title" class="text-2xl font-bold tracking-tight">The path</h2>
 		<p class="mt-3 max-w-prose text-muted">
-			Six parts, each building on the last. Earlier lessons only use what you have already learned.
+			{capitalize(countWord(data.parts.length))} parts, each building on the last. Earlier lessons only
+			use what you have already learned.
 		</p>
 		<ol class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			{#each data.parts as part (part.number)}

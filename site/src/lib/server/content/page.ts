@@ -27,6 +27,54 @@ export interface MarkdownPage {
 	toc: TocEntry[];
 	/** The first paragraph, as plain text. */
 	description: string;
+	/**
+	 * Definition-list items (`- **Term**: ...`, as in the glossary), each
+	 * given an anchor, with the `##` section they are in.
+	 */
+	terms: { id: string; term: string; text: string; section: string }[];
+}
+
+/** An anchor for a term: `argc` and `argv` -> `term-argc-and-argv`. */
+export function termId(term: string): string {
+	const slug = term
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+	return `term-${slug || 'symbol'}`;
+}
+
+/**
+ * Give each top-level list item that starts with a bold term an id, so a
+ * search result can point at the term itself, and collect them.
+ */
+function anchorTerms(hast: HastRoot): MarkdownPage['terms'] {
+	const terms: MarkdownPage['terms'] = [];
+	const used = new Set<string>();
+	let section = '';
+	for (const node of hast.children) {
+		if (node.type !== 'element') continue;
+		if (node.tagName === 'h2') section = String(node.properties.id);
+		if (node.tagName !== 'ul') continue;
+		for (const item of node.children) {
+			if (item.type !== 'element' || item.tagName !== 'li') continue;
+			const first = item.children.find(
+				(child) => child.type !== 'text' || child.value.trim() !== ''
+			);
+			if (first?.type !== 'element' || first.tagName !== 'strong') continue;
+			const term = hastToString(first);
+			let id = termId(term);
+			for (let n = 2; used.has(id); n++) id = `${termId(term)}-${n}`;
+			used.add(id);
+			item.properties.id = id;
+			const text = hastToString(item)
+				.slice(term.length)
+				.replace(/^:\s*/, '')
+				.replace(/\s+/g, ' ')
+				.trim();
+			terms.push({ id, term, text, section });
+		}
+	}
+	return terms;
 }
 
 const CHAPTER_LINK_RE = /^chapters\/(\d+-[a-z0-9-]+)\.md(#.*)?$/;
@@ -67,6 +115,7 @@ export async function renderMarkdownPage(markdown: string, file: string): Promis
 		});
 	const hast: HastRoot = await pipeline.run(pipeline.parse(markdown));
 	rewriteLinks(hast);
+	const terms = anchorTerms(hast);
 
 	const elements = hast.children.filter((node): node is Element => node.type === 'element');
 	const heading = elements[0];
@@ -86,7 +135,8 @@ export async function renderMarkdownPage(markdown: string, file: string): Promis
 		title: hastToString(heading),
 		html: toHtml({ type: 'root', children: body }).trim(),
 		toc,
-		description: paragraph ? hastToString(paragraph).replace(/\s+/g, ' ').trim() : ''
+		description: paragraph ? hastToString(paragraph).replace(/\s+/g, ' ').trim() : '',
+		terms
 	};
 }
 

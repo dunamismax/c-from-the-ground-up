@@ -216,7 +216,9 @@
 	content: none;
 }
 
-.prose :where(pre) {
+/* Not inside .not-prose, like the typography plugin's own rules: the setup
+   page's command blocks draw their own frame. */
+.prose :where(pre):not(:where(.not-prose *)) {
 	border: 1px solid var(--c-code-line);
 	border-radius: 0.75rem;
 	padding: 1rem 1.25rem;
@@ -253,4 +255,63 @@
 	text-decoration: underline;
 	text-decoration-color: var(--c-line-strong);
 	text-underline-offset: 0.2em;
+}
+
+/* Printing (or "Save as PDF"): the page's content only, in black on white
+   whatever the theme, with code dark on white so it reads on paper and does
+   not use a page's worth of ink. */
+@media print {
+	:root,
+	[data-theme='dark'] {
+		color-scheme: light;
+		--c-canvas: #ffffff;
+		--c-raised: #ffffff;
+		--c-sunken: #ffffff;
+		--c-line: #cccccc;
+		--c-line-strong: #999999;
+		--c-ink: #000000;
+		--c-muted: #333333;
+		--c-accent: #1e3590;
+		--c-ember: #7a3804;
+		--c-code: #ffffff;
+		--c-code-bar: #ffffff;
+		--c-code-ink: #000000;
+		--c-code-line: #cccccc;
+		--c-code-muted: #555555;
+		--c-inline-code: #000000;
+	}
+
+	/* The site around the content: header, footer, skip link, sidebars,
+	   navigation, the search dialog and every button. */
+	div:has(> #main) > header,
+	div:has(> #main) > footer,
+	a[href='#main'],
+	aside,
+	nav,
+	dialog,
+	button,
+	details:not(.solution) {
+		display: none !important;
+	}
+
+	/* Shiki colors each token inline for a dark background. */
+	.shiki,
+	.shiki span,
+	pre,
+	pre * {
+		background: #ffffff !important;
+		color: #000000 !important;
+	}
+
+	pre {
+		overflow: visible !important;
+		white-space: pre-wrap !important;
+		border: 1px solid #cccccc;
+	}
+
+	/* The lesson fills the page instead of its column of a three-column grid. */
+	main > div {
+		display: block !important;
+		max-width: none !important;
+	}
 }
