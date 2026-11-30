@@ -12,6 +12,7 @@
 #   make sanitize-linux     the same on Linux (Docker), where MSan works
 #   make fuzz               fuzz the lesson 34 and 35 parsers (libFuzzer)
 #   make format             apply .clang-format to the lesson sources
+#   make check-shell        shellcheck over the deploy and check scripts
 #   make tidy               clang-tidy with .clang-tidy (static analysis)
 #   make analyze GCC=gcc-15 GCC's static analyzer (-fanalyzer)
 #   make site-verify        website gate: pnpm install, check, lint, test, build
@@ -20,12 +21,22 @@
 CC ?= cc
 PYTHON ?= python3
 
-.PHONY: help verify sync check-sync book serve smoke smoke-all smoke-linux sanitize sanitize-linux fuzz fuzz-linux format check-format tidy analyze site-verify site-e2e clean
+.PHONY: help verify sync check-sync book serve smoke smoke-all smoke-linux sanitize sanitize-linux fuzz fuzz-linux format check-format check-shell tidy analyze site-verify site-e2e clean
 
 help:
-	@sed -n '3,19p' Makefile
+	@sed -n '3,20p' Makefile
 
-verify: check-sync check-format tidy book smoke-all sanitize fuzz site-verify
+verify: check-sync check-format check-shell tidy book smoke-all sanitize fuzz site-verify
+
+# shellcheck over the shell scripts. The deploy scripts run as root on the
+# production host, so warnings fail there too; the check scripts split
+# $$CFLAGS and similar on purpose (notes, not errors), so only errors fail.
+# -x follows the `source=` directives, which are relative to this directory.
+SHELLCHECK ?= shellcheck
+DEPLOY_SCRIPTS = site/deploy/*.sh site/deploy/umami/install.sh site/deploy/cfromthegroundup-backup
+check-shell:
+	$(SHELLCHECK) -x --severity=warning $(DEPLOY_SCRIPTS)
+	$(SHELLCHECK) -x --severity=error scripts/*.sh
 
 sync:
 	$(PYTHON) scripts/sync_chapters.py

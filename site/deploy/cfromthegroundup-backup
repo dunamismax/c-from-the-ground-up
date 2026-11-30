@@ -2,7 +2,17 @@
 # Nightly backup of cfromthegroundup.com: the database (pg_dump), credentials,
 # host config and the live release. Installed as
 # /usr/local/sbin/cfromthegroundup-backup by site/deploy/provision.sh and run by
-# cfromthegroundup-backup.timer. Root-only: archives contain credentials.
+# cfromthegroundup-backup.timer.
+#
+# Root-only: every archive holds the database passwords (and the accounts
+# secrets, once they exist) and a full dump of the learners' data, so the
+# directory is 0700 and the files 0600, owned by root. Nothing else reads
+# them: the host's own off-site backup dumps the databases itself.
+#
+# Retention: the privacy page promises that a deleted account is gone from the
+# backups within 30 days. That covers these archives and the pre-migration
+# dumps site/deploy/cutover.sh leaves in /var/backups/cfromthegroundup.com, so
+# both are pruned here, every night.
 set -euo pipefail
 umask 077
 if ! test -e /proc/$$/fd/9 || test "$(readlink /proc/$$/fd/9)" != /run/web-deploy/lock; then
@@ -11,7 +21,8 @@ fi
 flock -n 9
 base=/srv/www/cfromthegroundup.com
 destination=/var/backups/cfromthegroundup
-install -d -o root -g sawyer -m 0750 "$destination"
+dumps=/var/backups/cfromthegroundup.com
+install -d -o root -g root -m 0700 "$destination"
 work=$(mktemp -d "$destination/.building.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -29,7 +40,15 @@ tar -czf "$destination/.cftgu-$stamp.partial" -C "$work" .
 mv "$destination/.cftgu-$stamp.partial" "$destination/cftgu-$stamp.tar.gz"
 cd "$destination"
 sha256sum "cftgu-$stamp.tar.gz" > "cftgu-$stamp.tar.gz.sha256"
-chown root:sawyer "cftgu-$stamp.tar.gz" "cftgu-$stamp.tar.gz.sha256"
-chmod 0640 "cftgu-$stamp.tar.gz" "cftgu-$stamp.tar.gz.sha256"
-find "$destination" -maxdepth 1 -type f -name 'cftgu-*.tar.gz*' -mtime +30 -delete
+# The umask already makes new files 0600 root:root. Archives written before
+# 2026-11-30 were root:sawyer 0640; this brings them into line as well.
+find "$destination" -maxdepth 1 -type f -name 'cftgu-*.tar.gz*' -exec chown root:root {} + -exec chmod 0600 {} +
+# `-mtime +27` matches a file once it is 28 whole days old. The job runs once
+# a day, within a 15-minute spread, so a file is gone before it is 29 days and
+# a few minutes old: inside the promised 30 with a day to spare if a run is
+# late. (`+30`, the obvious spelling, kept files for up to 32 days.)
+find "$destination" -maxdepth 1 -type f -name 'cftgu-*.tar.gz*' -mtime +27 -delete
+if [[ -d $dumps ]]; then
+    find "$dumps" -maxdepth 1 -type f -name 'pre-migrate-*.dump' -mtime +27 -delete
+fi
 printf 'Backup created: %s/cftgu-%s.tar.gz\n' "$destination" "$stamp"

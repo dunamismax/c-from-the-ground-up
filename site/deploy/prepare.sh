@@ -38,6 +38,8 @@ node-26 pnpm run test
 # The end-to-end suite against the real test database: the bundled migrator
 # as the migration role, then the built server as the web role, with accounts
 # on (Better Auth). It builds the site itself.
+# (The credentials file exists on the server only, so shellcheck cannot follow it.)
+# shellcheck source=/dev/null
 ( set -a; source "$test_env"; set +a; CI=1 node-26 pnpm run test:e2e )
 rm -rf build
 node-26 pnpm run build

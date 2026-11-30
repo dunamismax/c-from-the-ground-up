@@ -60,7 +60,7 @@ alter default privileges for role $OWNER in schema app grant select, usage on se
 SQL
 
 # --- pg_hba.conf: local TCP only, inserted before the catch-all rejects. -----
-if ! grep -qE "^host[[:space:]]+$DB[[:space:]]+$WEB[[:space:]]" "$HBA"; then
+if ! grep -qE "^host[[:space:]]+${DB}[[:space:]]+${WEB}[[:space:]]" "$HBA"; then
   cp -a "$HBA" "/root/pg_hba.conf.before-$DB-$(date -u +%Y%m%dT%H%M%SZ)"
   grep -qE '^host[[:space:]]+all[[:space:]]+all[[:space:]]+0\.0\.0\.0/0[[:space:]]+reject' "$HBA" || die "no catch-all reject line in $HBA to insert before"
   awk -v web="$WEB" -v migration="$MIGRATION" -v db="$DB" '
@@ -90,16 +90,26 @@ mv -f "$MIGRATION_ENV.next" "$MIGRATION_ENV"
 
 # Prove both roles can log in over TCP with the stored credentials. Use the
 # real psql: /usr/bin/psql is a wrapper that inspects the cluster, which an
-# unprivileged user cannot.
-for env_file in "$WEB_ENV" "$MIGRATION_ENV"; do
-  url=$(sed -nE 's/^DATABASE_URL=//p' "$env_file")
-  PGCONNECT_TIMEOUT=5 runuser -u nobody -- env "DATABASE_URL=$url" sh -c '/usr/lib/postgresql/18/bin/psql -X -At "$DATABASE_URL" -c "select current_user"' \
-    || die "cannot connect with $env_file"
-done
+# unprivileged user cannot. The password travels in psql's environment
+# (PGPASSWORD), never in an argument: a connection URL on a command line is
+# in /proc/<pid>/cmdline for every user on the host to read.
+check_login() {
+  local role=$1 env_file=$2 stored
+  stored=$(read_password "$role" "$env_file")
+  [[ -n $stored ]] || die "no password for $role in $env_file"
+  PGCONNECT_TIMEOUT=5 PGHOST=127.0.0.1 PGPORT=5432 PGDATABASE=$DB PGUSER=$role PGPASSWORD=$stored \
+    runuser -u nobody -- /usr/lib/postgresql/18/bin/psql -X -At -c 'select current_user' \
+    || die "cannot connect as $role with $env_file"
+}
+check_login "$WEB" "$WEB_ENV"
+check_login "$MIGRATION" "$MIGRATION_ENV"
 
 # --- Nightly backup. ----------------------------------------------------------
 # The service's ReadWritePaths sandbox needs the destination to exist already.
-install -d -o root -g sawyer -m 0750 /var/backups/cfromthegroundup
+# Root-only, like the pre-migration dumps beside it: both hold credentials or
+# learner data. Archives from before 2026-11-30 were root:sawyer 0640.
+install -d -o root -g root -m 0700 /var/backups/cfromthegroundup "$DUMP_DIR"
+find /var/backups/cfromthegroundup -maxdepth 1 -type f -name 'cftgu-*.tar.gz*' -exec chown root:root {} + -exec chmod 0600 {} +
 install -m 0755 -o root -g root "$here/cfromthegroundup-backup" /usr/local/sbin/cfromthegroundup-backup
 install -m 0644 -o root -g root "$here/cfromthegroundup-backup.service" "$here/cfromthegroundup-backup.timer" /etc/systemd/system/
 systemctl daemon-reload

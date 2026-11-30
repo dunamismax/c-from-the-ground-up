@@ -165,7 +165,7 @@ Makefile                                            maintainer entry points (not
 .clang-tidy                                         static-analysis checks, and why some are off; `make tidy`
 book.toml                                           mdBook config; output goes to book/ (git-ignored)
 book-theme/                                         book-only script and style: a link on every page to the lesson on the site
-.github/workflows/verify.yml                        CI: listing and format checks, mdbook build and link check, smoke check (clang + gcc), sanitizers and fuzzing, clang-tidy and GCC analyzer, site
+.github/workflows/verify.yml                        CI: listing, format and shellcheck checks, mdbook build and link check, smoke check (clang + gcc), sanitizers and fuzzing, clang-tidy and GCC analyzer, site
 .github/workflows/deploy.yml                        publishes the book to GitHub Pages on push to main (or run by hand)
 assets/images/site/                                 screenshots of the site used by README.md
 site/                                               the course website, cfromthegroundup.com (see below)
@@ -205,7 +205,8 @@ block:
 ## Verification
 
 ```sh
-make verify              # check-sync + check-format + tidy + mdbook build + book link check + smoke check under clang and $(GCC) + sanitize + fuzz + site-verify
+make verify              # check-sync + check-format + check-shell + tidy + mdbook build + book link check + smoke check under clang and $(GCC) + sanitize + fuzz + site-verify
+make check-shell         # shellcheck: the deploy scripts (warnings fail) and scripts/*.sh (errors fail)
 make format              # apply .clang-format to the lessons, exercises/, tests/ and fuzz/, then run make sync
 make tidy                # clang-tidy over the lessons and exercises/ (fails on any finding)
 make analyze GCC=gcc-16  # GCC -fanalyzer over the lessons and exercises/ (needs real GCC)
@@ -310,7 +311,7 @@ What `scripts/fuzz_check.sh` does (a step of the `sanitizers` CI job, with
 
 Requirements: a C compiler (Clang and GCC in CI; Clang for `make sanitize`
 and `make fuzz`),
-clang-format and clang-tidy 23 (`pipx install clang-format==23.1.5` and
+shellcheck, clang-format and clang-tidy 23 (`pipx install clang-format==23.1.5` and
 `clang-tidy==23.1.4`, or Homebrew's LLVM),
 ncurses headers (`libncurses-dev` on Debian/Ubuntu), `make`, Python 3.8+,
 mdBook **0.5.4**, and Node **26.13.1** with pnpm **12.18.0** for `site-verify`
@@ -465,6 +466,17 @@ Conventions:
   never edit another site's files or the shared Caddyfile. Never change SSH,
   firewall or DNS settings on the host. There is no rollback: if a deploy
   breaks the site, fix the cause and deploy again (see the runbook).
+- **Changing the deploy scripts:** they run as root on the server and cannot
+  run on a Mac, so `make check-shell` is their only automatic check. Test a
+  change in a Linux container (`docker run --rm -i ubuntu:24.04 bash -s`)
+  against the real tool, with stubs only for what the container lacks, and
+  say in BUILD.md what was and was not run. A secret (password, database
+  URL, `APP_SECRET`) goes to a command through its environment or stdin,
+  never as an argument, where `ps` shows it to every user on the host. Files
+  that hold credentials or learner data are `root:root 0600`. The host's
+  rules are `docs/web-platform.md` in the maintainer's `ubuntu-vm-backup`
+  repository (`gh api repos/dunamismax/ubuntu-vm-backup/contents/docs/web-platform.md`);
+  read it before changing the flow, and it wins where it differs.
 
 ## Lesson conventions
 

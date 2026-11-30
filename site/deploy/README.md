@@ -16,8 +16,8 @@ check.
 | Database            | `cfromthegroundup` (schema `app`, bookkeeping in `drizzle`); roles `_owner`, `_migration`, `_web`     |
 | Test database       | `cfromthegroundup_test` (same roles); `~/.config/cfromthegroundup/test.env` for `sawyer`              |
 | Credentials         | `/etc/web-apps/cfromthegroundup/{web,migration,accounts}.env` (root only)                             |
-| Backups             | `/var/backups/cfromthegroundup/`, daily via `cfromthegroundup-backup.timer`                           |
-| Pre-migration dumps | `/var/backups/cfromthegroundup.com/pre-migrate-<commit>.dump` (root only)                             |
+| Backups             | `/var/backups/cfromthegroundup/`, daily via `cfromthegroundup-backup.timer` (root only, kept 28 days) |
+| Pre-migration dumps | `/var/backups/cfromthegroundup.com/pre-migrate-<commit>.dump` (root only, kept 28 days)               |
 | Build work          | `/home/sawyer/web-work/cfromthegroundup.com-<commit>/` (as `sawyer`)                                  |
 | Logs                | `journalctl -u cfromthegroundup`, `/var/log/caddy/cfromthegroundup-*.log`                             |
 
@@ -94,9 +94,10 @@ naming the step:
    Node) from the release directory on a free port in 4400-4499, then check
    `/healthz` (`{"status":"ok","revision":"<commit>","database":"ok"}`) and
    the smoke check (main pages, a 404, `/api/account`). It is always stopped
-   and removed afterwards.
-5. **Switch:** install the unit file if it changed, point `current` at the
-   release and restart the service.
+   and removed afterwards, also when the cutover fails or is interrupted.
+5. **Switch:** install the unit file if it changed (a copy is checked with
+   `systemd-analyze verify` first, so a unit that fails never replaces the
+   installed one), point `current` at the release and restart the service.
 6. **Verify** `/healthz` and the smoke check on port 4317, and that the
    running process is `/opt/node-v26.13.1-linux-x64/bin/node` in the new
    release directory with its `REVISION` (as `bin/web-live` reports it).
@@ -130,6 +131,25 @@ migration must work for the release before it too: add tables and columns
 first, and drop or rename only in a later release. Restoring a pre-migration
 dump over the live database is a recovery decision for the maintainer, never
 a deploy step.
+
+## Backups and how long they are kept
+
+`cfromthegroundup-backup.timer` runs `/usr/local/sbin/cfromthegroundup-backup`
+every night. Each archive in `/var/backups/cfromthegroundup/` holds a dump of
+the database, the files in `/etc/web-apps/cfromthegroundup/` (the database
+passwords and, once it exists, `accounts.env`), the unit and Caddy files and
+the live release. Because of the passwords and the learners' data, the
+directory is `0700` and every archive `0600`, owned by root; read one with
+`sudo`. The same job deletes archives, and the deploys' pre-migration dumps,
+once they are 28 days old. The privacy page promises that a deleted account
+is gone from the backups within 30 days, and this is the part of that
+promise the site controls; the host's own off-site backup keeps database
+snapshots far longer (BUILD.md, R1.7). To change the retention, change both
+`-mtime` lines in the script and the privacy page together.
+
+`provision.sh` installs the script and its units, so run it again after
+changing them (it is idempotent, and also corrects the mode and owner of
+archives made before 2026-11-30, which were group-readable).
 
 ## Accounts
 
@@ -181,8 +201,13 @@ To set it up (or update it after changing `UMAMI_VERSION` in `install.sh`):
 
    It creates the `umami` user, role, database and
    `/etc/web-apps/umami/umami.env`, builds the pinned Umami release from
-   GitHub as the `umami` user, and starts the service. The first build
-   creates the login `admin` with the password `umami`.
+   GitHub as the `umami` user, and starts the service. Umami's first build
+   creates the login `admin` with the password `umami`, which anyone can look
+   up, so before the service starts the script replaces it with a random
+   password and keeps that in `/etc/web-apps/umami/admin-password` (root
+   only). It does this only while `umami` still works: a password you chose
+   is never touched, and running the script again is safe. It ends by
+   checking that the running service refuses `admin` / `umami`.
 
 2. Open the dashboard through an SSH tunnel from your own machine, then go to
    <http://localhost:4321>:
@@ -191,8 +216,9 @@ To set it up (or update it after changing `UMAMI_VERSION` in `install.sh`):
    ssh -N -L 4321:127.0.0.1:4321 root@ubuntu-vm
    ```
 
-3. Sign in as `admin` / `umami` and change the password at once (Settings,
-   Profile).
+3. Sign in as `admin` with the password from the server
+   (`sudo cat /etc/web-apps/umami/admin-password`). You can change it under
+   Settings, Profile; if you do, delete that file, which would then be stale.
 4. Add a website: name `C From The Ground Up`, domain `cfromthegroundup.com`.
    Copy its website ID (a UUID).
 5. Put the ID in `UMAMI_WEBSITE_ID` in `site/src/lib/analytics.ts`, commit,

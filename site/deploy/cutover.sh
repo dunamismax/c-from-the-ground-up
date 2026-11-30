@@ -21,7 +21,26 @@ commit=$(cat "$candidate/COMMIT")
 [[ $(cat "$candidate/$RELEASE_DIR/REVISION") == "$commit" ]] || die 'prepared REVISION does not match COMMIT'
 [[ -f $WEB_ENV && -f $MIGRATION_ENV ]] || die "missing $WEB_ENV or $MIGRATION_ENV"
 current_step=start
-trap 'status=$?; ((status == 0)) || echo "cutover stopped at step: $current_step (live release: $(readlink "$SRV/current" 2>/dev/null || echo none)); fix forward" >&2' EXIT
+# The transient candidate unit of step 4. Defined here so the exit trap can
+# always stop it: a cutover that fails or is interrupted while the candidate
+# runs must not leave it listening on a 44xx port.
+candidate_unit=/run/systemd/system/$CANDIDATE
+stop_candidate() {
+  [[ -e $candidate_unit ]] || return 0
+  systemctl stop "$CANDIDATE" 2>/dev/null || true
+  rm -f "$candidate_unit"
+  systemctl daemon-reload
+}
+on_exit() {
+  local status=$?
+  stop_candidate || true
+  ((status == 0)) || echo "cutover stopped at step: $current_step (live release: $(readlink "$SRV/current" 2>/dev/null || echo none)); fix forward" >&2
+}
+trap on_exit EXIT
+# A signal ends the script through the same trap.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 others_before=$(preserved)
 
 # --- 2. Stage the immutable release. -------------------------------------------
@@ -78,12 +97,8 @@ for ((port = CANDIDATE_PORTS[0]; port <= CANDIDATE_PORTS[1]; port++)); do
   ss -Hltn "sport = :$port" | grep -q . || { candidate_port=$port; break; }
 done
 [[ -n $candidate_port ]] || die 'no free candidate port in 4400-4499'
-candidate_unit=/run/systemd/system/$CANDIDATE
-stop_candidate() {
-  systemctl stop "$CANDIDATE" 2>/dev/null || true
-  rm -f "$candidate_unit"
-  systemctl daemon-reload
-}
+# Clear a candidate an earlier, killed cutover may have left behind.
+stop_candidate
 fail_candidate() {
   journalctl -u "$CANDIDATE" -n 30 --no-pager >&2 || true
   stop_candidate
@@ -105,6 +120,15 @@ echo 'candidate passed'
 current_step='5 switch'
 step "$current_step"
 if ! cmp -s "$release/deploy/$SERVICE" "$UNIT"; then
+  # Verify a copy first, under the unit's own name: a file that fails must
+  # never replace the one systemd reads at its next daemon-reload.
+  unit_check=$(mktemp -d /run/cfromthegroundup-unit.XXXXXXXX)
+  cp "$release/deploy/$SERVICE" "$unit_check/$SERVICE"
+  if ! systemd-analyze verify "$unit_check/$SERVICE"; then
+    rm -rf "$unit_check"
+    die "the new $SERVICE fails systemd-analyze verify; the installed unit is unchanged and the previous release is still serving"
+  fi
+  rm -rf "$unit_check"
   install -m 0644 -o root -g root "$release/deploy/$SERVICE" "$UNIT"
   systemd-analyze verify "$UNIT"
   systemctl daemon-reload

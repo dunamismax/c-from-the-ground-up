@@ -12,7 +12,9 @@ PrivateTmp=true
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/backups/cfromthegroundup
+# The second path holds the deploys' pre-migration dumps, which the job
+# prunes ("-": it does not exist before the first deploy).
+ReadWritePaths=/var/backups/cfromthegroundup -/var/backups/cfromthegroundup.com
 MemoryHigh=512M
 MemoryMax=1G
 TasksMax=256

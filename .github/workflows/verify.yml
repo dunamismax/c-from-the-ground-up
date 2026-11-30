@@ -29,6 +29,11 @@ jobs:
           pipx install clang-format==23.1.5
           make check-format
 
+      # The deploy scripts run as root on the production host and cannot be
+      # run here, so shellcheck is the gate they get (it is on the runner).
+      - name: Check shell scripts
+        run: make check-shell
+
       - name: Build book
         run: mdbook build
 
