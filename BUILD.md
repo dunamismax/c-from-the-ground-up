@@ -16,11 +16,11 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done in code, R2-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
 | **Next step** | [R2](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) (site server hardening), then R3-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
-| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). Do R1 and R2 first. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R. The first two apply R1 on the server (two commands, no deploy), and the first of them removes Umami's default login: worth doing today. |
-| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Every later commit changes only docs or the Umami unit, none of which the site's build reads, so the live site matches v2.0.0. Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site. Accounts are off. |
+| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). Do R1 and R2 first. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
+| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Every later commit changes only docs or the Umami unit, none of which the site's build reads, so the live site matches v2.0.0. Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
 | **`main`** | v2.0.0 plus docs and R1 (deploy scripts, a shellcheck step in CI): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
@@ -43,7 +43,7 @@ as a record; it is not planned.
 
 | Milestone | Status |
 | --- | --- |
-| [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done in code; R1.1-R1.3 not yet applied on the server, R1.7 needs a decision |
+| [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done and applied on the server; R1.7 needs a decision |
 | [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Not started |
 | [R3. Site interface corrections](#r3-site-interface-corrections) | Not started |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Not started |
@@ -143,23 +143,13 @@ log).
 
 None of these blocks the code work.
 
-1. **Umami's default login (R1.3), today.** `umami.service` is running on
-   the host with the login `admin` / `umami`. It listens on 127.0.0.1:4321
-   and Caddy passes only `/stats/script.js` and `/stats/api/send`, so the
-   login page is not public, but every process and user on the host (about
-   ten other sites run there) can reach it. Pull `main` on the server and
-   run `/usr/local/sbin/with-deploy-lock site/deploy/umami/install.sh`: it
-   now replaces the password with a random one in
-   `/etc/web-apps/umami/admin-password` and checks that the default is
-   refused. Or, until analytics is wanted, `systemctl disable --now umami`
-   (the site and its deploy checks work without it).
-2. **Apply R1.1 and R1.2 on the server:** from the same checkout, run
-   `/usr/local/sbin/with-deploy-lock site/deploy/provision.sh`. It
-   reinstalls the backup script and unit, makes
-   `/var/backups/cfromthegroundup` root-only and corrects the archives
-   already there. Then tick R1.1-R1.3 with what `stat` and the installer
-   printed. No deploy of the site is needed: nothing in R1 changes the
-   release.
+1. **Umami's default login (R1.3): done 2026-11-30.** The maintainer asked
+   for R1 to be applied; `umami/install.sh` replaced the password. To use
+   the dashboard, open the SSH tunnel (runbook, "Analytics", step 2) and
+   sign in as `admin` with `sudo cat /etc/web-apps/umami/admin-password`.
+2. **Apply R1.1 and R1.2 on the server: done 2026-11-30** with
+   `provision.sh`. One thing to know: `sawyer` can no longer read
+   `/var/backups/cfromthegroundup`; use `sudo`.
 3. **Decide whether to rotate credentials.** The nightly archives were
    readable by `sawyer` from 2026-11-20 (R1.1), and builds run third-party
    install scripts as `sawyer`. If that worries you, rotate the two database
@@ -185,8 +175,8 @@ None of these blocks the code work.
 
 #### R1. Production secrets and data retention (`site/deploy/`)
 
-**Status:** done in code on 2026-11-30. R1.1-R1.3 are not yet applied on the
-server (step 2 under "Needs the maintainer"), and R1.7 waits for a decision.
+**Status:** done and applied on the server on 2026-11-30, except R1.7, which
+waits for a decision.
 None of the deploy scripts can run on a Mac, so each change was tested in an
 Ubuntu container with the real `find`, `runuser`, `ps`, `systemd-analyze`,
 PostgreSQL and bcryptjs; the tests are described per item and in the Done
@@ -194,7 +184,7 @@ log. Before starting, the host's contract and backup docs
 (`docs/web-platform.md`, `docs/BACKUPS.md` and `bin/` in `ubuntu-vm-backup`)
 were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
 
-- [ ] **R1.1 Nightly archives are readable by `sawyer`.** Read:
+- [x] **R1.1 Nightly archives are readable by `sawyer`.** Read:
       `cfromthegroundup-backup` puts `/etc/web-apps/cfromthegroundup` (the
       database passwords, and `accounts.env` once it exists) and a full
       database dump into each archive, then made it `root:sawyer 0640` in a
@@ -204,10 +194,14 @@ were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
       backup does not need the group: `bin/backup` runs as root and dumps
       every database itself. Tested in a container: a `root:sawyer 0750`
       directory of `0640` archives came out `root:root`, `0700` and `0600`.
-      Remaining: run `provision.sh` on the server, then check
-      `stat -c '%U:%G %a' /var/backups/cfromthegroundup` and the newest
-      archive after the next 06:15 UTC run.
-- [ ] **R1.2 Pre-migration dumps are never deleted.** Read: `cutover.sh`
+      Applied 2026-11-30: `provision.sh` ran on the server at `8b6bec3`
+      (it kept both passwords and rewrote the env files byte for byte,
+      checked beforehand). The directory is `root:root 0700`, all 42
+      existing files went from `root:sawyer 0640` to `root:root 0600`, and
+      `sawyer` can no longer list it. The job was then started once by hand
+      under its systemd sandbox: it succeeded, and the new archive and its
+      checksum file are `root:root 0600`.
+- [x] **R1.2 Pre-migration dumps are never deleted.** Read: `cutover.sh`
       writes `/var/backups/cfromthegroundup.com/pre-migrate-<commit>.dump`
       on every deploy and nothing removed them (the host's
       `server-disk-cleanup` does not touch `/var/backups`), while `/privacy`
@@ -218,11 +212,13 @@ were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
       `provision.sh` creates it root-only. Tested in a container with files
       dated by `touch -d`: an archive of 28 days and an hour and a dump of
       29 days were deleted; an archive of 27 days 23 hours, a 27-day dump
-      and files with other names were kept. Remaining: applied by the same
-      `provision.sh` run as R1.1; afterwards
-      `ls /var/backups/cfromthegroundup.com` shows no dump older than four
-      weeks.
-- [ ] **R1.3 Umami is installed with its default login.** Code done
+      and files with other names were kept. Applied 2026-11-30 with R1.1: the
+      installed script and unit are the new ones, and the hand-started run
+      could write to both directories. Nothing on the server is 28 days old
+      yet (the oldest archive is from 2026-11-20, the one dump from
+      2026-11-21), so the first live deletion is due with the run of
+      2026-12-19; look at both directories after that date.
+- [x] **R1.3 Umami is installed with its default login.** Code done
       2026-11-30: `umami/install.sh` replaces the password with a random one
       before the service starts, only while `umami` still works, keeps it in
       root-only `/etc/web-apps/umami/admin-password`, and ends by checking
@@ -235,9 +231,14 @@ were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
       row Umami's first migration inserts and bcryptjs 3.0.3: the default
       stopped working, the password in the file worked, the file was
       `root:root 0600`, a second run left a non-default password alone, and
-      a missing admin row was reported. Not tested: the block inside a full
-      Umami build, and the final check against a running Umami. Remaining:
-      run `install.sh` on the server (step 1 under "Needs the maintainer").
+      a missing admin row was reported. Applied 2026-11-30: `install.sh` ran on
+      the server at `8b6bec3` against the existing v3.4.1 release (no
+      rebuild) and reported "The default admin password was replaced".
+      Checked afterwards on the server: `admin` / `umami` answers 401, the
+      password in `/etc/web-apps/umami/admin-password` (`root:root 0600`)
+      answers 200, `/stats/script.js` answers 200 through Caddy, and the
+      site's `/healthz` is unchanged. Not tested: the block as part of a
+      first-time build from an empty database.
 - [x] **R1.4 Secrets on command lines.** Done 2026-11-30. `provision.sh`
       checked its logins with `env "DATABASE_URL=..." ... psql "$DATABASE_URL"`
       and `as_umami` in `umami/install.sh` passed `DATABASE_URL` and
@@ -1526,6 +1527,21 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R1 applied on `ubuntu-vm` at the maintainer's request, at
+  `8b6bec3` (CI green). Checked first, without printing a secret: both
+  scripts parse the stored passwords and would rewrite the three env files
+  byte for byte, so no password could change under the running site. Then,
+  under the deploy lock: `umami/install.sh` (existing release, no rebuild)
+  replaced the default admin password, and `provision.sh` made the backup
+  directory and its 42 files root-only and installed the new backup script
+  and unit. Verified on the server: the default Umami login answers 401
+  and the generated password 200; the tracker answers through Caddy; a
+  hand-started backup run succeeded in its sandbox and wrote a
+  `root:root 0600` archive whose checksum verifies; the site's `/healthz`
+  answered `ok` with revision `4112094` before and after. The site itself
+  was not deployed or restarted. Not yet seen live: a deletion by the
+  28-day pruning (first due 2026-12-19) and the two `cutover.sh` changes
+  (next deploy).
 - **2026-11-30:** R1, production secrets and retention, done in code
   (details and tests under each R1 item). The nightly backup and its
   directory are root-only and it prunes archives and pre-migration dumps at
