@@ -66,3 +66,48 @@ test('the server refuses to start with three of the four accounts variables', as
 		expect(started.code, `without ${missing}`).not.toBeNull();
 	}
 });
+
+test('with ADDRESS_HEADER set, as in production, a request without it still works', async () => {
+	// The deploy's candidate and live checks call the app directly, without
+	// Caddy, so no X-Forwarded-For arrives. getClientAddress() throws then;
+	// the rate limits must not turn that into a 500.
+	const child = spawn(process.execPath, ['build'], {
+		env: {
+			PATH: process.env.PATH ?? '',
+			HOST: '127.0.0.1',
+			PORT: '0',
+			ORIGIN: 'http://127.0.0.1',
+			ADDRESS_HEADER: 'X-Forwarded-For',
+			XFF_DEPTH: '1',
+			DATABASE_URL: e2eDatabase().url,
+			...E2E_ACCOUNTS_ENV
+		},
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
+	try {
+		// PORT=0 picks a free port; the server says which.
+		const base = await new Promise<string>((resolve, reject) => {
+			let output = '';
+			const timer = setTimeout(() => reject(new Error(`no "Listening on": ${output}`)), 15_000);
+			const collect = (chunk: Buffer) => {
+				output += chunk.toString();
+				const listening = /Listening on (http:\/\/\S+)/.exec(output);
+				if (listening) {
+					clearTimeout(timer);
+					resolve(listening[1]);
+				}
+			};
+			child.stdout.on('data', collect);
+			child.stderr.on('data', collect);
+		});
+		const direct = await fetch(`${base}/api/account`);
+		expect(direct.status).toBe(200);
+		expect(await direct.json()).toMatchObject({ enabled: true });
+		const proxied = await fetch(`${base}/api/account`, {
+			headers: { 'x-forwarded-for': '203.0.113.9' }
+		});
+		expect(proxied.status).toBe(200);
+	} finally {
+		child.kill('SIGTERM');
+	}
+});

@@ -341,6 +341,14 @@ the old code; how each was shown is under the item.
       deploy's `get()` retries for 45 s, so its checks still pass. Reads
       under `/api/` get 300 a minute per client, writes keep 120. The whole
       e2e suite (74 tests, all from one address) stays under both.
+      Fixed 2026-11-30 after the first deploy attempt (`be5afb0`) stopped at
+      the candidate check: production sets `ADDRESS_HEADER=X-Forwarded-For`,
+      and `getClientAddress()` throws for a request without it, as the
+      deploy's own checks send. Before R2 only writes asked for the address;
+      the read limit made `GET /api/account` a 500. The hook now counts such
+      requests under one `unknown` key. `startup.e2e.ts` starts the build
+      with production's `ADDRESS_HEADER` and requests `/api/account` without
+      the header (500 before the fix, 200 after).
 - [x] **R2.3 A partial `accounts.env` does not stop the server at startup.**
       Read: `getAuth()` (`auth.ts:27-30`) calls `resolveAccounts` on the
       first `/api/` request, so with one variable missing the server starts,
@@ -1843,6 +1851,12 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** Deployed Phase R's site changes. The first cutover of
+  `be5afb0` stopped at step 4 (candidate): `GET /api/account` answered 500
+  because the new read limit asked for the client address, which throws
+  without X-Forwarded-For when `ADDRESS_HEADER` is set (see R2.2). The live
+  release was untouched. Fixed forward with a test that runs the build with
+  production's address settings.
 - **2026-11-30:** R7.1 and R7.2, curriculum (details under each item).
   The course now explains `switch`, `const` and `typedef` where they first
   appear, shows `snprintf` as the safe way to build a string (lesson 9),

@@ -14,6 +14,20 @@ import { clientKey, RateLimiter } from '#lib/server/rate-limit.js';
 const writes = new RateLimiter({ max: 120, windowMs: 60_000 });
 const reads = new RateLimiter({ max: 300, windowMs: 60_000 });
 
+/**
+ * The client's address, or 'unknown'. In production ADDRESS_HEADER names
+ * Caddy's X-Forwarded-For, and getClientAddress() throws when a request
+ * lacks it, as the deploy's own checks do when they call the app directly.
+ * Those requests share one 'unknown' bucket instead of failing with a 500.
+ */
+function clientAddress(event: { getClientAddress(): string }): string {
+	try {
+		return event.getClientAddress();
+	} catch {
+		return 'unknown';
+	}
+}
+
 function tooManyRequests(retryAfterSeconds: number): Response {
 	return new Response(JSON.stringify({ message: 'Too many requests' }), {
 		status: 429,
@@ -52,7 +66,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (building || !pathname.startsWith('/api/')) return resolve(event);
 
 	const read = event.request.method === 'GET' || event.request.method === 'HEAD';
-	const limit = (read ? reads : writes).take(clientKey(event.getClientAddress()));
+	const limit = (read ? reads : writes).take(clientKey(clientAddress(event)));
 	if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds);
 
 	const auth = getAuth();
