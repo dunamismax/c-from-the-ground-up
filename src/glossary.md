@@ -39,6 +39,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **Compiler**: The program that translates C source code into machine code your computer can run. In this course it is `cc`: GCC or Clang. ([Lesson 1](chapters/01-hello-world.md))
 - **Conditional compilation**: Using `#if`, `#ifdef` and `#ifndef` to include or leave out code before compiling, for example debug output. ([Lesson 22](chapters/22-preprocessor-directives.md))
 - **Conditional statement**: Code that runs only when a condition is true: `if`, `else if` and `else`. ([Lesson 5](chapters/05-conditional-statements.md))
+- **`const`**: A promise that something will not be changed. A `const char *` parameter means the function only reads the string; the compiler rejects code that would change it. ([Lesson 16](chapters/16-simple-calculator.md))
 - **Critical section**: Code that touches shared data and must be run by only one thread at a time, usually guarded by a mutex. ([Lesson 30](chapters/30-multithreaded-file-analyzer.md))
 
 ## D
@@ -64,6 +65,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 ## F
 
+- **Fall-through**: In a `switch`, running on into the next `case` because the one before had no `break`. Almost always a bug. ([Lesson 16](chapters/16-simple-calculator.md))
 - **`feof()` and `ferror()`**: Report what earlier reads from a stream found: `feof` is true once a read reached the end, `ferror` once a read failed. They tell why `fgets` stopped, or why a line has no `'\n'`. ([Lesson 17](chapters/17-student-record-system.md))
 - **File descriptor**: A small integer the operating system uses to identify an open file or socket. ([Lesson 26](chapters/26-simple-sockets.md))
 - **`FILE` pointer**: The `FILE *` that `fopen` returns and every stdio file function takes. Always check it for `NULL`. ([Lesson 14](chapters/14-file-io.md))
@@ -83,6 +85,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 
 ## I
 
+- **Implementation-defined behavior**: Behavior the standard leaves open and each compiler must document, such as the size of an `int` or whether `char` is signed. Correct, but not portable. ([Lesson 37](chapters/37-undefined-behavior.md))
 - **Index**: The position of an element in an array. C counts from 0. ([Lesson 8](chapters/08-arrays.md))
 - **`inet_ntop()` and `inet_pton()`**: Convert an IP address between its text form ("presentation", such as `127.0.0.1`) and the binary form a socket address holds ("network"). ([Lesson 26](chapters/26-simple-sockets.md))
 - **Infinite loop**: A loop whose condition never becomes false, so it never ends. ([Lesson 6](chapters/06-loops.md))
@@ -151,6 +154,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **Separate chaining**: Handling hash collisions by keeping a linked list of entries in each bucket. ([Lesson 28](chapters/28-hash-table.md))
 - **Shell**: A program that reads commands and runs them, such as `bash` or `zsh`. ([Lesson 29](chapters/29-tiny-shell.md))
 - **Signed integer overflow**: Going past the largest or smallest value of a signed type such as `int`. It is undefined behavior, unlike unsigned arithmetic, which wraps around. ([Lesson 37](chapters/37-undefined-behavior.md))
+- **`snprintf()`**: Like `printf`, but writes into a buffer of a given size and never past its end; text that does not fit is cut short. The safe way to build a string. ([Lesson 9](chapters/09-strings.md))
 - **`SO_REUSEADDR`**: A socket option, set with `setsockopt()` before `bind()`, that lets a server bind its port again at once instead of waiting for the old connection's TIME_WAIT to end. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Socket**: An endpoint for network communication, used like a file descriptor with `send` and `recv`. ([Lesson 26](chapters/26-simple-sockets.md))
 - **Stack**: The memory that holds a function's local variables. It is freed automatically when the function returns. ([Lesson 13](chapters/13-dynamic-memory-allocation.md))
@@ -162,12 +166,14 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **String literal**: Text in double quotes, such as `"Hello, World!\n"`. The compiler adds the null terminator. ([Lesson 1](chapters/01-hello-world.md))
 - **Stringizing operator (`#`)**: In a macro, `#name` turns the argument into a string literal, so a test can print the check exactly as written. ([Lesson 38](chapters/38-testing.md))
 - **Struct**: A user-defined type that groups related variables, possibly of different types, under one name. ([Lesson 12](chapters/12-structs.md))
+- **`switch`**: A statement that jumps to the `case` matching a whole-number value, or to `default`; `break` leaves it. ([Lesson 16](chapters/16-simple-calculator.md))
 
 ## T
 
 - **Test harness**: The code that runs tests and reports the results, such as lesson 38's `CHECK` macro and its counters. ([Lesson 38](chapters/38-testing.md))
 - **Thread**: A path of execution inside a process. Threads of one process share its memory. ([Lesson 30](chapters/30-multithreaded-file-analyzer.md))
 - **TIME_WAIT**: The minute or two after a TCP connection closes during which the operating system keeps its port reserved, so late packets are not mistaken for a new connection. ([Lesson 26](chapters/26-simple-sockets.md))
+- **`typedef`**: Gives a type a new name, as in `typedef struct { ... } Student;`, so it can be written `Student` instead of `struct Student`. ([Lesson 17](chapters/17-student-record-system.md))
 
 ## U
 
@@ -175,6 +181,7 @@ use when a term first appears. Each entry links to the lesson that teaches it.
 - **UndefinedBehaviorSanitizer (UBSan)**: A sanitizer, turned on with `-fsanitize=undefined`, that reports undefined behavior such as signed overflow and bad shifts while the program runs. ([Lesson 37](chapters/37-undefined-behavior.md))
 - **Union**: A type whose members share the same memory, so it holds only one of them at a time. ([Lesson 23](chapters/23-unions-and-enums.md))
 - **Unit test**: A test of one small piece of code, usually one function, on inputs whose correct results you already know. ([Lesson 38](chapters/38-testing.md))
+- **Unspecified behavior**: Behavior where the standard allows several outcomes and the compiler may pick any, such as the order in which a call's arguments are evaluated. ([Lesson 37](chapters/37-undefined-behavior.md))
 
 ## V
 

@@ -120,7 +120,9 @@ int main(void)
 
     // Reading `data.i` now reads some of the double's bytes as if they were an
     // int. C allows this, but the number is meaningless: the 123 is gone,
-    // because the same memory was reused.
+    // because the same memory was reused. Which number you get depends on how
+    // your machine stores a double and an int, so it can differ between
+    // machines (Lesson 37 names this kind of behavior).
     printf("The int value is now garbage: data.i = %d\n\n", data.i);
 
     printf("--- Part 3: Using Tagged Unions ---\n");

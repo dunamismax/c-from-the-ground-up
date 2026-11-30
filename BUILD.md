@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4, R5 and R6 are done, R7 is not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R7](#r7-curriculum-improvements-no-new-lessons) (curriculum improvements). Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4, R5 and R6 are done, R7.1 and R7.2 are done and R7.3 is open. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | R7.3, worked solutions for Part 2 (chapters 10-15), under [R7](#r7-curriculum-improvements-no-new-lessons). Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
 | **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
 | **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections), R5 (checks and CI) and R6 (documentation): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections), R5 (checks and CI), R6 (documentation) and R7.1-R7.2 (curriculum): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -49,7 +49,7 @@ as a record; it is not planned.
 | [R4. Lesson corrections](#r4-lesson-corrections) | Done |
 | [R5. Checks and CI](#r5-checks-and-ci) | Done |
 | [R6. Documentation](#r6-documentation) | Done |
-| [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | Not started |
+| [R7. Curriculum improvements](#r7-curriculum-improvements-no-new-lessons) | R7.1 and R7.2 done; R7.3 open |
 | [W0. Inputs from the maintainer](#w0-inputs-from-the-maintainer-agents-ask-do-not-block-on-these) | Done, except the optional OAuth app |
 | [W1. Scaffold the app](#w1-scaffold-the-app) | Done |
 | [W2. Course content pipeline](#w2-course-content-pipeline) | Done |
@@ -823,12 +823,13 @@ maintainer"); both files work as they are.
 
 #### R7. Curriculum improvements (no new lessons)
 
-**Status:** not started. These change what existing lessons teach, so they
+**Status:** R7.1 and R7.2 done 2026-11-30; R7.3 (Part 2's worked
+solutions) is open. These change what existing lessons teach, so they
 need more care than a correction: keep each addition short, use only what
 the course has taught by that lesson, and update the chapter prose, the
 exercises if they are affected, and the glossary.
 
-- [ ] **R7.1 Explain five things the course uses but never teaches.** Check
+- [x] **R7.1 Explain five things the course uses but never teaches.** Check
       each claim with `grep` first.
   - `switch`: first used in lesson 16 with a one-line comment (line 108)
     and used in five later lessons. Explain `case`, `break`, fall-through
@@ -846,7 +847,26 @@ exercises if they are affected, and the glossary.
     three apart; lesson 23's read of `data.i` after storing a `double`
     (its lines 121-124) is a ready example of a result that depends on the
     implementation. Check the C17 wording before naming its category.
-- [ ] **R7.2 Point to the sanitizers before Part 6.** Lesson 36 is the
+      Done 2026-11-30 (every claim checked with `grep` first; all held,
+      and lesson 11's CONSTANT POINTER is a different idea from the
+      keyword). Lesson 16 explains `switch` (`case`, `default`, `break`,
+      FALL-THROUGH, whole-number values only) and `const` parameters;
+      lesson 17 explains `typedef` against Lesson 12's `struct Student`;
+      lesson 9 adds `snprintf` after `strcat`, with a buffer too small on
+      purpose, its return value used to report the cut (which also keeps
+      GCC's `-Wformat-truncation` quiet under `-Werror`), and a takeaway;
+      lesson 37 gains a section telling undefined, unspecified and
+      implementation-defined behavior apart, with lesson 23's union read
+      as the example. C17 6.5.2.3 (footnote 97) allows that read and
+      reinterprets the bytes, which "might be a trap representation", so
+      the lesson calls it not undefined where an `int` has no invalid bit
+      patterns (every machine the course targets) and not portable;
+      lesson 23 points to it. Chapters 9, 16, 17 and 37 have matching
+      prose, and the glossary has `const`, Fall-through,
+      Implementation-defined behavior, `snprintf()`, `switch`, `typedef`
+      and Unspecified behavior. Lesson 9 compiles with the smoke flags
+      under Clang and GCC 16.
+- [x] **R7.2 Point to the sanitizers before Part 6.** Lesson 36 is the
       first to explain `-g` and `-fsanitize=address,undefined`, after the
       reader has met pointers (10), `malloc` (13) and linked lists (20).
       Chapter 13's third exercise already uses `-fsanitize=address -g`;
@@ -854,12 +874,20 @@ exercises if they are affected, and the glossary.
       Compile and Run" sections of chapters 10, 13 and 20, and the
       matching lesson comments: if the program crashes or prints garbage,
       rebuild with those flags, and lesson 36 explains the report.
+      Done 2026-11-30: one paragraph in each lesson's "HOW TO COMPILE"
+      comment and the chapter's run section, as prose with the flags
+      inline (the site drops code blocks from that section and shows its
+      own commands). The suggested command builds and runs cleanly for all
+      three lessons.
 - [ ] **R7.3 Worked solutions for Part 2** (chapters 10-15, 18 files). This
       is the first slice of the unfinished **Exercise solutions** item in
       the course content track (Later, P3), which has the conventions and
       the checks each solution needs. Part 2 comes first because pointers,
       structs, `malloc` and file I/O are where beginners get stuck. Tick
       it here and update that item's `Remaining:` line.
+      Remaining: all of it. Not started on 2026-11-30: 18 new teaching
+      programs plus their smoke-check assertions are a session of their
+      own.
 - **Done when:** a reader meets no keyword or library call that the course
   has not explained by that point, and Part 2's exercises have solutions on
   the site.
@@ -1815,6 +1843,13 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R7.1 and R7.2, curriculum (details under each item).
+  The course now explains `switch`, `const` and `typedef` where they first
+  appear, shows `snprintf` as the safe way to build a string (lesson 9),
+  and tells undefined, unspecified and implementation-defined behavior
+  apart (lesson 37); chapters 10, 13 and 20 point to the sanitizers.
+  Seven new glossary entries. Checked with `make verify GCC=gcc-16`.
+  R7.3 is the open item.
 - **2026-11-30:** R6, documentation (details under each item). Five
   glossary citations fixed after a scripted check of every entry; the
   setup pages name the lessons that really need POSIX (26, 29, 30) and

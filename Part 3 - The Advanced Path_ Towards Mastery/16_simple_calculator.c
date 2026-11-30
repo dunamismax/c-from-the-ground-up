@@ -52,6 +52,11 @@ int parse_number(const char *text, double *result);
  *               can fill in the caller's variable.
  * @return 1 if the WHOLE string was a number, 0 otherwise.
  *
+ * `const char *text` reads as "a pointer to characters that are CONST":
+ * the function promises not to change the string it is given. The compiler
+ * holds it to that promise (`text[0] = 'x';` would not compile), and a reader
+ * knows at a glance that the string is only read.
+ *
  * `strtod` ("string to double") works like `strtol` from Lesson 15: it sets
  * `end` to the first character it could not convert. If nothing was
  * converted, or anything is left over (as in "ten" or "5x"), it is not a
@@ -105,8 +110,13 @@ int main(int argc, char *argv[])
     operator = argv[2][0];
 
     // --- Step 3: Perform the Calculation ---
-    // A `switch` statement is perfect for checking the operator and deciding
-    // which calculation to perform.
+    // A SWITCH statement compares one value with a list of fixed values.
+    // `switch (operator)` jumps to the `case` whose value matches `operator`,
+    // or to `default` when none does. `break` then leaves the switch. Without
+    // it, the program would carry on into the next case's code (FALL-THROUGH),
+    // which is almost never what you want. A switch works with whole-number
+    // values such as `char` and `int`, not strings or doubles; for those, use
+    // `if` and `else if` (Lesson 5).
     switch (operator)
     {
     case '+':

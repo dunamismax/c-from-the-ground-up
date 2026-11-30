@@ -30,6 +30,21 @@ take a pointer to the count (`int *count`), so they can modify the original
 `print_all_records`, take them as `const`: a promise that the function will
 not change the data.
 
+## Naming a Type with `typedef`
+
+`typedef` (TYPE DEFINITION) gives a type a new name. The lesson defines its
+struct and names it `Student` in one go, so it can write `Student s;` instead
+of `struct Student s;` as in Lesson 12:
+
+```c
+typedef struct
+{
+    int id;
+    char name[MAX_NAME_LEN];
+    double gpa;
+} Student;
+```
+
 ## Checking a GPA
 
 `strtod` turns text into a `double`, and it also accepts `inf` and `nan`
@@ -102,6 +117,11 @@ has reached the end of the file, and then the line is complete.
 #define FILENAME "students.db"
 
 // Our main data structure for a single student.
+//
+// `typedef` (TYPE DEFINITION) gives a type a new name. Here it defines a
+// struct and names it `Student` in one go, so we can write `Student s;`
+// instead of `struct Student s;` as in Lesson 12. The struct itself has no
+// tag after `struct`: we only ever use the new name.
 typedef struct
 {
     int id;

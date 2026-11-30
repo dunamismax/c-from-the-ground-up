@@ -88,6 +88,19 @@ it and reading it elsewhere in the same expression, is undefined: nothing says
 which part happens first. Write one change per statement. `-Wall` warns about
 these.
 
+## Unspecified and Implementation-Defined Behavior
+
+The standard leaves some things open on purpose, under three names, and only
+the first is dangerous. UNDEFINED BEHAVIOR has no requirements at all.
+UNSPECIFIED BEHAVIOR allows several outcomes and the compiler may pick any:
+in `printf("%d %d\n", first(), second())`, either function may run first.
+IMPLEMENTATION-DEFINED BEHAVIOR is unspecified behavior that each compiler
+documents: the size of an `int`, whether a plain `char` is signed, what
+shifting a negative number right gives. Such a program is correct but may
+act differently elsewhere. Lesson 23's union read is an example: C allows
+reading the `int` member after storing a `double`, but the number depends on
+how the machine stores the two types.
+
 ## Watching UBSan Catch It
 
 UNDEFINEDBEHAVIORSANITIZER (UBSan, `-fsanitize=undefined`) checks for many of
@@ -290,6 +303,34 @@ bool bit_mask(int bit, unsigned int *result)
  * `-Wsequence-point` in GCC).
  */
 
+// --- Not Everything Left Open Is Undefined ---
+
+/*
+ * The standard leaves some things open on purpose, and it has three names for
+ * them. Only the first is dangerous:
+ *
+ * - UNDEFINED BEHAVIOR: no requirements at all. Everything above.
+ *
+ * - UNSPECIFIED BEHAVIOR: the standard allows several outcomes and the
+ *   compiler may pick any of them, each time, without saying which. The order
+ *   in which a call's arguments are worked out is one: in
+ *   `printf("%d %d\n", first(), second())`, either function may run first.
+ *   Every choice gives a valid program; just do not depend on one of them.
+ *
+ * - IMPLEMENTATION-DEFINED BEHAVIOR: unspecified behavior where each compiler
+ *   must document the choice it makes. The size of an `int`, whether a plain
+ *   `char` is signed, and the result of shifting a negative number right are
+ *   examples. The program is correct, but it may behave differently with
+ *   another compiler or on another machine.
+ *
+ * Lesson 23 met an example. It stored a `double` in a union and then read the
+ * `int` member. C allows that: the double's bytes are read as an int. But
+ * which number comes out depends on how the compiler and machine store the
+ * two types, and the standard leaves that to the implementation. On every
+ * machine this course runs on, where any bit pattern is a valid `int`, that
+ * is not undefined, but it is not portable either.
+ */
+
 int main(void)
 {
     printf("--- Part 1: Signed Integer Overflow ---\n");
@@ -385,6 +426,9 @@ int main(void)
  * 6.  Change a variable at most once per expression.
  * 7.  Build with `-fsanitize=address,undefined` while developing, and turn
  *     on warnings: the compiler and the sanitizers catch most of these.
+ * 8.  Unspecified and implementation-defined behavior are not bugs, but a
+ *     program that depends on them may act differently elsewhere. Only
+ *     undefined behavior has no rules at all.
  *
  * HOW TO COMPILE AND RUN THIS CODE:
  *

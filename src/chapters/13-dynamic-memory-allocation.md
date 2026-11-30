@@ -198,6 +198,13 @@ int main(void)
  * 4. Run the executable:
  *    - On Linux/macOS:   `./13_dynamic_memory_allocation`
  *    - On Windows (WSL): `./13_dynamic_memory_allocation`
+ *
+ * If a program of your own (or a changed copy of this one) crashes or prints
+ * numbers that make no sense, a bad pointer or memory access is the usual
+ * cause. Build it again with the sanitizers turned on, by adding
+ * `-g -fsanitize=address,undefined` to the command above. They stop the
+ * program at the first bad access and print which line did it; Lesson 36
+ * explains how to read their report.
  */
 ```
 
@@ -207,6 +214,12 @@ int main(void)
 cc -Wall -Wextra -std=c17 -o 13_dynamic_memory_allocation 13_dynamic_memory_allocation.c
 ./13_dynamic_memory_allocation
 ```
+
+If a program of your own (or a changed copy of this one) crashes or prints
+numbers that make no sense, a bad pointer or memory access is the usual cause.
+Build it again with `-g -fsanitize=address,undefined` added to the command.
+These sanitizers stop the program at the first bad access and print which line
+did it; Lesson 36 explains how to read their report.
 
 ## Try It Yourself
 

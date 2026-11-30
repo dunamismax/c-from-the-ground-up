@@ -27,6 +27,28 @@ And have it print the result: `10.00 + 22.00 = 32.00`
 4. Error Handling: We will provide a helpful USAGE MESSAGE if the user makes a
    mistake and handle potential math errors like division by zero.
 
+## The `switch` Statement
+
+A SWITCH compares one value with a list of fixed values. It jumps to the
+`case` that matches, or to `default` when none does, and `break` leaves the
+switch. Without `break`, the program carries on into the next case's code
+(FALL-THROUGH), which is almost never what you want. A switch works with
+whole-number values such as `char` and `int`, not strings or doubles.
+
+```c
+switch (operator)
+{
+case '+':
+    result = num1 + num2;
+    break;
+```
+
+## `const` Parameters
+
+`parse_number` takes `const char *text`: a pointer to characters that are
+CONST. The function promises not to change the string, the compiler enforces
+it, and a reader can see at a glance that the string is only read.
+
 ## Full Source
 
 <!-- source: Part 3 - The Advanced Path_ Towards Mastery/16_simple_calculator.c -->
@@ -85,6 +107,11 @@ int parse_number(const char *text, double *result);
  *               can fill in the caller's variable.
  * @return 1 if the WHOLE string was a number, 0 otherwise.
  *
+ * `const char *text` reads as "a pointer to characters that are CONST":
+ * the function promises not to change the string it is given. The compiler
+ * holds it to that promise (`text[0] = 'x';` would not compile), and a reader
+ * knows at a glance that the string is only read.
+ *
  * `strtod` ("string to double") works like `strtol` from Lesson 15: it sets
  * `end` to the first character it could not convert. If nothing was
  * converted, or anything is left over (as in "ten" or "5x"), it is not a
@@ -138,8 +165,13 @@ int main(int argc, char *argv[])
     operator = argv[2][0];
 
     // --- Step 3: Perform the Calculation ---
-    // A `switch` statement is perfect for checking the operator and deciding
-    // which calculation to perform.
+    // A SWITCH statement compares one value with a list of fixed values.
+    // `switch (operator)` jumps to the `case` whose value matches `operator`,
+    // or to `default` when none does. `break` then leaves the switch. Without
+    // it, the program would carry on into the next case's code (FALL-THROUGH),
+    // which is almost never what you want. A switch works with whole-number
+    // values such as `char` and `int`, not strings or doubles; for those, use
+    // `if` and `else if` (Lesson 5).
     switch (operator)
     {
     case '+':

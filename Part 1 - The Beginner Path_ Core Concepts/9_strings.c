@@ -119,7 +119,29 @@ int main(void)
     char user[] = "dunamismax";
 
     strcat(full_greeting, user); // Appends `user` to `full_greeting`.
-    printf("Result of strcat: %s\n\n", full_greeting);
+    printf("Result of strcat: %s\n", full_greeting);
+
+    /*
+     * `snprintf()` - the bounded way to build a string
+     * `snprintf` works like `printf`, but it writes into a buffer instead of
+     * the screen, and you tell it the buffer's size. It never writes more than
+     * that, `\0` included: text that does not fit is cut short instead of
+     * overflowing. When you cannot be sure a result fits, as with text a user
+     * typed, use `snprintf` instead of `strcpy` and `strcat`.
+     *
+     * Here the buffer holds 10 characters, so only "Welcome, " (9) and the
+     * `\0` fit. `snprintf` returns how many characters the WHOLE text needed;
+     * if that is not less than the buffer's size, the text was cut short.
+     * (`sizeof` gives a `size_t`; 10 fits in an `int`, so the cast is safe.)
+     */
+    char short_greeting[10];
+    int needed = snprintf(short_greeting, sizeof(short_greeting), "Welcome, %s", user);
+    printf("Result of snprintf: %s\n", short_greeting);
+    if (needed >= (int)sizeof(short_greeting))
+    {
+        printf("(Cut short safely: the whole text needs %d characters.)\n", needed);
+    }
+    printf("\n");
 
     // --- Part 4: Comparing Strings ---
 
@@ -173,6 +195,8 @@ int main(void)
  * - `strcat()` joins one string to the end of another.
  * - Neither `strcpy()` nor `strcat()` checks the destination's size. Make sure
  *   it is big enough, or you get a BUFFER OVERFLOW.
+ * - `snprintf()` builds a string in a buffer of a size you give it and never
+ *   writes past the end; use it when the text might not fit.
  * - `strcmp()` compares the content of two strings.
  *
  * HOW TO COMPILE AND RUN THIS CODE:
