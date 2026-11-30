@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 and R3 are done in code (not deployed), R4, R5 and R6 are done, R7.1 and R7.2 are done and R7.3 is open. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2-R6, R7.1 and R7.2 are done and deployed; R7.3 is open. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
 | **Next step** | R7.3, worked solutions for Part 2 (chapters 10-15), under [R7](#r7-curriculum-improvements-no-new-lessons). Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
-| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 (and R3) reach the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
-| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 and R3 change the site and wait for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) R2 (site server hardening) and R3 (interface corrections), neither deployed, R4 (lesson corrections), R5 (checks and CI), R6 (documentation) and R7.1-R7.2 (curriculum): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done and deployed; R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
+| **Live** | https://cfromthegroundup.com serves `08f939b`, deployed 2026-11-30 at the maintainer's request: all of Phase R so far (R2-R7.2). The first attempt, `be5afb0`, stopped safely at the candidate check and was fixed forward (Done log). Node 26.13.1, pnpm-built, `pg` driver. Umami v3.4.1 runs on the same host (127.0.0.1:4321) with analytics off on the site; its admin password is in `/etc/web-apps/umami/admin-password`. The backup script and unit are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
+| **`main`** | v2.0.0 plus Phase R: R1 (deploy scripts), R2 (site server hardening), R3 (interface corrections), R4 (lesson corrections), R5 (checks and CI), R6 (documentation) and R7.1-R7.2 (curriculum), all live since `08f939b`. `make verify GCC=gcc-16` and CI's `verify` workflow green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -44,8 +44,8 @@ as a record; it is not planned.
 | Milestone | Status |
 | --- | --- |
 | [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done and applied on the server; R1.7 needs a decision |
-| [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done in code; not deployed |
-| [R3. Site interface corrections](#r3-site-interface-corrections) | Done in code; not deployed |
+| [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done; deployed 2026-11-30 |
+| [R3. Site interface corrections](#r3-site-interface-corrections) | Done; deployed 2026-11-30 |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Done |
 | [R5. Checks and CI](#r5-checks-and-ci) | Done |
 | [R6. Documentation](#r6-documentation) | Done |
@@ -292,9 +292,8 @@ were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
 
 #### R2. Site server hardening (`site/src`, mostly the accounts paths)
 
-**Status:** done 2026-11-30, in code; not deployed (the live site is
-`4112094`, and accounts are off there, so none of it was exploitable). The
-next deploy carries it. Each fix started with a check that failed against
+**Status:** done 2026-11-30 and deployed with `08f939b` the same day
+(accounts are off, so none of it was exploitable before). Each fix started with a check that failed against
 the old code; how each was shown is under the item.
 
 - [x] **R2.1 `/api/progress` accepts lesson slugs that do not exist.** Read:
@@ -420,7 +419,7 @@ the old code; how each was shown is under the item.
 
 #### R3. Site interface corrections
 
-**Status:** done 2026-11-30, in code; not deployed. Each item has an e2e
+**Status:** done 2026-11-30; deployed with `08f939b`. Each item has an e2e
 or unit test that failed against the old code (8 new e2e tests were run
 against the old components and all failed; the print and copy-button tests
 against the old `app.css` and setup page). The setup page, whose layout
