@@ -16,6 +16,8 @@ export interface ProgressBackend {
 	write(snapshot: ProgressSnapshot): void;
 	/** Call `listener` when the stored progress changes elsewhere (another tab). */
 	subscribe?(listener: (snapshot: ProgressSnapshot) => void): () => void;
+	/** Stop: no more writes to storage or the network (the store calls it when it switches backends). */
+	close?(): void;
 }
 
 export const EMPTY_PROGRESS: ProgressSnapshot = Object.freeze({

@@ -142,6 +142,40 @@ test('signing out forgets the progress in this browser', async ({ page, context 
 	await expect(page.getByRole('button', { name: 'Mark complete' })).toBeVisible();
 });
 
+test('signing out during the first sync leaves nothing behind', async ({ page, context }) => {
+	await signIn(context, await createLearner('Slow Sync'));
+	// Hold the first merge until the learner has signed out, then answer it
+	// with the account's progress, as a slow server would.
+	let answer: (() => Promise<void>) | undefined;
+	const held = new Promise<void>((resolve) => {
+		void page.route('**/api/progress', (route) => {
+			if (route.request().method() !== 'PUT') return route.continue();
+			answer = () =>
+				route.fulfill({
+					json: {
+						version: 1,
+						completed: { '05-conditional-statements': new Date().toISOString() },
+						lastViewed: null
+					}
+				});
+			resolve();
+		});
+	});
+	await open(page, '/account');
+	await held;
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+	await answer?.();
+
+	await page.waitForTimeout(200);
+	const stored = await page.evaluate(() => ({
+		progress: localStorage.getItem('cftgu-progress'),
+		account: localStorage.getItem('cftgu-progress-account')
+	}));
+	expect(stored.progress ?? '').not.toContain('05-conditional-statements');
+	expect(stored.account).toBeNull();
+});
+
 test('a learner can download their data and delete their account', async ({ page, context }) => {
 	const learner = await createLearner('Delete Me');
 	await signIn(context, learner);
@@ -154,11 +188,14 @@ test('a learner can download their data and delete their account', async ({ page
 	const download = await downloading;
 	expect(download.suggestedFilename()).toBe('cfromthegroundup-account.json');
 	const data = JSON.parse(readFileSync(await download.path(), 'utf8')) as {
-		user: { email: string };
+		user: { email: string; emailVerified: boolean; image: string | null };
 		progress: { lesson: string; completedAt: string | null }[];
 		sessions: unknown[];
 	};
 	expect(data.user.email).toBe(learner.email);
+	// Every stored column, not only the ones shown on the page.
+	expect(data.user.emailVerified).toBe(true);
+	expect(data.user).toHaveProperty('image', null);
 	expect(data.progress.map((row) => row.lesson)).toEqual(['04-basic-operators']);
 	expect(data.sessions.length).toBeGreaterThan(0);
 	expect(JSON.stringify(data)).not.toContain('token');
@@ -182,7 +219,15 @@ test('the progress API refuses bad requests', async ({ page, context }) => {
 		page.request.post('/api/progress', { data, headers: { 'content-type': 'application/json' } });
 	expect((await post({ ops: [{ type: 'complete', slug: '../../etc' }] })).status()).toBe(400);
 	expect((await post({ ops: [] })).status()).toBe(400);
+	// Well-formed, but not a lesson of the course.
+	expect((await post({ ops: [{ type: 'complete', slug: '99-nope' }] })).status()).toBe(400);
+	const put = await page.request.put('/api/progress', {
+		data: { version: 1, completed: { '99-nope': new Date().toISOString() }, lastViewed: null },
+		headers: { 'content-type': 'application/json' }
+	});
+	expect(put.status()).toBe(400);
 	expect((await post({ ops: [{ type: 'complete', slug: '01-hello-world' }] })).status()).toBe(200);
+	expect(await completedOnServer(page)).toEqual(['01-hello-world']);
 	const text = await page.request.post('/api/progress', {
 		data: 'ops',
 		headers: { 'content-type': 'text/plain' }

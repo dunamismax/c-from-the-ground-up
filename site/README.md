@@ -55,6 +55,8 @@ test values and sign in through Better Auth's test helpers
 `GET /healthz` returns 200 with
 `{"status":"ok","revision":"<commit>","database":"ok"}` when the app is up and
 the database answers `select 1` through the app's `pg` pool, and 503 otherwise.
+The database is asked at most once every two seconds; requests in between get
+the same answer.
 `revision` comes from the release's `REVISION` file (`unknown` in development).
 
 `GET /healthz/address` returns `{"address":"..."}`, the client address the app

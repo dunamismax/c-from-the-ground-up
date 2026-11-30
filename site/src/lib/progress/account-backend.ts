@@ -138,6 +138,9 @@ export interface AccountBackend extends ProgressBackend {
 	ready: Promise<void>;
 }
 
+/** The most operations one request may carry (OpsBody on the server). */
+const MAX_OPS_PER_REQUEST = 50;
+
 export function accountBackend(options: {
 	storage: Storage;
 	target?: Window | null;
@@ -149,34 +152,51 @@ export function accountBackend(options: {
 	const listeners = new Set<(snapshot: ProgressSnapshot) => void>();
 	let syncing = true;
 	let failed = false;
-	let inFlight = 0;
+	let closed = false;
 	const queued: ProgressOp[] = [];
+	// Operations waiting to be sent, and whether a request is out. One request
+	// at a time: two in flight could reach the server in either order, and
+	// "complete" then "not complete" would end the wrong way round.
+	const outbox: ProgressOp[] = [];
+	let sending = false;
 
 	function publish(snapshot: ProgressSnapshot) {
+		current = snapshot;
 		local.write(snapshot);
 		for (const listener of listeners) listener(snapshot);
 	}
 
-	function send(ops: ProgressOp[]) {
-		writeMeta(storage, { user: userId, pending: true });
-		inFlight++;
-		api.apply(ops).then(
-			() => {
-				inFlight--;
-				if (inFlight === 0 && !failed) writeMeta(storage, { user: userId, pending: false });
-			},
-			() => {
-				inFlight--;
+	async function flush() {
+		if (sending) return;
+		sending = true;
+		while (outbox.length > 0 && !closed) {
+			try {
+				await api.apply(outbox.splice(0, MAX_OPS_PER_REQUEST));
+			} catch {
 				// Keep `pending`: the next visit merges this browser's copy in.
 				failed = true;
 			}
-		);
+		}
+		sending = false;
+		if (!failed && !closed) writeMeta(storage, { user: userId, pending: false });
+	}
+
+	function send(ops: ProgressOp[]) {
+		writeMeta(storage, { user: userId, pending: true });
+		outbox.push(...ops);
+		void flush();
 	}
 
 	const plan = initialSync(readMeta(storage), userId);
 	// Another learner's cache: drop it before anything renders from it.
 	if (plan === 'replace') local.write(EMPTY_PROGRESS);
-	const cached = local.read();
+	// The snapshot this backend last saw, kept in memory as the base for the
+	// next change: when localStorage is blocked or full, reading it back
+	// would give an empty snapshot, and "not complete" would never be sent.
+	let current = plan === 'replace' ? EMPTY_PROGRESS : local.read();
+	const cached = current;
+	// Another tab changed the progress (and sent its own operations).
+	const stopWatching = local.subscribe?.((snapshot) => (current = snapshot));
 	const first =
 		plan === 'replace'
 			? api.get()
@@ -187,6 +207,9 @@ export function accountBackend(options: {
 	const ready = first.then(
 		(server) => {
 			syncing = false;
+			// Closed while the request was out (the learner signed out): the
+			// account's progress must not come back into this browser.
+			if (closed) return;
 			let snapshot = server;
 			if (queued.length > 0) {
 				const ops = queued.splice(0);
@@ -199,6 +222,7 @@ export function accountBackend(options: {
 		},
 		() => {
 			syncing = false;
+			if (closed) return;
 			failed = true;
 			writeMeta(storage, { user: userId, pending: true });
 			if (queued.length > 0) send(queued.splice(0));
@@ -208,12 +232,13 @@ export function accountBackend(options: {
 	return {
 		ready,
 		read() {
-			return local.read();
+			return current;
 		},
 		write(next) {
-			const ops = diffOps(local.read(), next);
+			const ops = diffOps(current, next);
+			current = next;
 			local.write(next);
-			if (ops.length === 0) return;
+			if (ops.length === 0 || closed) return;
 			if (syncing) queued.push(...ops);
 			else send(ops);
 		},
@@ -224,6 +249,13 @@ export function accountBackend(options: {
 				listeners.delete(listener);
 				unsubscribe?.();
 			};
+		},
+		close() {
+			closed = true;
+			queued.length = 0;
+			outbox.length = 0;
+			listeners.clear();
+			stopWatching?.();
 		}
 	};
 }

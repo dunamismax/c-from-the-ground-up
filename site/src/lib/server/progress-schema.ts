@@ -3,8 +3,11 @@
 import * as v from 'valibot';
 import type { ProgressOp as ProgressOpType } from '#lib/progress/api.js';
 import type { ProgressSnapshot } from '#lib/progress/progress.js';
+import { isLessonSlug } from './lesson-slugs.js';
 
-const slug = v.pipe(v.string(), v.regex(/^\d{2}-[a-z0-9-]+$/), v.maxLength(80));
+// Only the course's own lessons: anything else would be a row in
+// lesson_progress that no page ever shows.
+const slug = v.pipe(v.string(), v.check(isLessonSlug, 'unknown lesson'));
 const timestamp = v.pipe(v.string(), v.isoTimestamp());
 
 const ProgressOp = v.variant('type', [

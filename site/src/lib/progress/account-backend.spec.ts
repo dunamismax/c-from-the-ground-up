@@ -199,4 +199,66 @@ describe('accountBackend', () => {
 		expect(readMeta(storage)).toEqual({ user: 'u1', pending: true });
 		expect(backend.read().completed[one]).toBeDefined();
 	});
+
+	it('sends "not complete" when localStorage is blocked', async () => {
+		// Private windows and full quotas: reads find nothing, writes throw.
+		class BlockedStorage extends MemoryStorage {
+			override setItem(): void {
+				throw new DOMException('blocked', 'QuotaExceededError');
+			}
+		}
+		const storage = new BlockedStorage();
+		const fake = fakeApi();
+		const backend = accountBackend({ storage, userId: 'u1', api: fake.api });
+		await backend.ready;
+		backend.write(markComplete(backend.read(), one, now));
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(backend.read().completed[one]).toBeDefined();
+		backend.write(EMPTY_PROGRESS);
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(fake.calls.slice(-2)).toEqual([`apply complete:${one}`, `apply incomplete:${one}`]);
+		expect(fake.server.completed).toEqual({});
+	});
+
+	it('sends one request at a time, in order', async () => {
+		const storage = storageWith(EMPTY_PROGRESS, { user: 'u1', pending: false });
+		const fake = fakeApi();
+		const backend = accountBackend({ storage, userId: 'u1', api: fake.api });
+		await backend.ready;
+		// The first request is slow: the second must not overtake it.
+		const releases: (() => void)[] = [];
+		const apply = fake.api.apply.bind(fake.api);
+		fake.api.apply = (ops) =>
+			new Promise<void>((resolve) => releases.push(resolve)).then(() => apply(ops));
+		backend.write(markComplete(backend.read(), one, now));
+		backend.write(EMPTY_PROGRESS);
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(releases).toHaveLength(1);
+		releases[0]();
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(releases).toHaveLength(2);
+		releases[1]();
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(fake.calls.slice(-2)).toEqual([`apply complete:${one}`, `apply incomplete:${one}`]);
+		expect(fake.server.completed).toEqual({});
+		expect(readMeta(storage)).toEqual({ user: 'u1', pending: false });
+	});
+
+	it('writes nothing after it is closed (signing out during the first sync)', async () => {
+		const storage = storageWith(markComplete(EMPTY_PROGRESS, one, now));
+		const fake = fakeApi(markComplete(EMPTY_PROGRESS, two, now));
+		const release = fake.hold();
+		const backend = accountBackend({ storage, userId: 'u1', api: fake.api });
+		backend.write(recordView(backend.read(), two, now));
+		// What AccountStore does on sign-out: the progress store closes this
+		// backend when it connects the next one, then the cache is cleared.
+		backend.close?.();
+		clearLocalProgress(storage);
+		release();
+		await backend.ready;
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(storage.getItem(STORAGE_KEY)).toBeNull();
+		expect(readMeta(storage)).toBeNull();
+		expect(fake.calls).toEqual([`merge ${one}|undefined`]);
+	});
 });

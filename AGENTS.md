@@ -346,11 +346,11 @@ site/src/lib/search.ts             search index options shared by /search-index.
 site/src/lib/compiler-explorer.ts  "Try it online" (Compiler Explorer client state and shortener call)
 site/src/routes/downloads/         prerendered zip downloads (per lesson and the whole course)
 site/src/routes/og/                prerendered Open Graph images (/og/site.png, /og/<slug>.png; renderer in lib/server/og.ts)
-site/src/routes/healthz/+server.ts health probe: 200 when the database answers `select 1`, else 503
+site/src/routes/healthz/+server.ts health probe: 200 when the database answers `select 1` (at most one query per 2 s), else 503
 site/src/routes/healthz/address/   the client address the app sees (getClientAddress); cutover checks it through Caddy
 site/src/routes/api/               dynamic JSON endpoints: account (state, export, delete) and progress
 site/src/routes/account/, privacy/ account page (prerendered shell, fills in from /api/account) and privacy policy
-site/src/hooks.server.ts           Better Auth under /api/auth/, session lookup and write rate limit for /api/
+site/src/hooks.server.ts           Better Auth under /api/auth/, session lookup, rate limits for /api/ (reads and writes; IPv6 by /64), accounts config checked in `init`
 site/src/lib/                      shared code, imported as #lib/...
 site/src/lib/server/               server-only code (never shipped to the browser)
 site/src/lib/server/db/            Drizzle: schema.ts (tables, schema `app`) and index.ts (getDb(), lazy `pg` pool)
@@ -408,7 +408,8 @@ Conventions:
   `html[data-hydrated]`.
 - **Accounts are optional** (GitHub sign-in through Better Auth, W6). They are
   on only when all four `BETTER_AUTH_*` / `GITHUB_*` variables are set; a
-  partial set fails at startup. Every page must work signed out. Pages are
+  partial set stops the server at startup (the `init` hook in
+  `hooks.server.ts`; `startup.e2e.ts` checks it). Every page must work signed out. Pages are
   prerendered, so account state comes from `GET /api/account` after load
   (`account.status`). For a signed-in learner `accountBackend` makes the
   database the record and localStorage a cache; see its header comment for

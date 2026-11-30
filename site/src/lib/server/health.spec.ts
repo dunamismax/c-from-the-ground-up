@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkHealth, readRevision } from './health.js';
+import { checkHealth, readRevision, shareResult } from './health.js';
 
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
@@ -34,5 +34,36 @@ describe('readRevision', () => {
 
 	it('says unknown when there is no REVISION file', () => {
 		expect(readRevision(path.join(tmpdir(), 'no-such-dir', 'REVISION'))).toBe('unknown');
+	});
+});
+
+describe('shareResult', () => {
+	it('runs the check at most once per period, sharing a run in progress', async () => {
+		let time = 0;
+		let runs = 0;
+		const check = shareResult(
+			() => {
+				runs++;
+				return Promise.resolve(runs);
+			},
+			2000,
+			() => time
+		);
+		expect(await Promise.all([check(), check(), check()])).toEqual([1, 1, 1]);
+		time = 1999;
+		expect(await check()).toBe(1);
+		time = 2000;
+		expect(await check()).toBe(2);
+		expect(runs).toBe(2);
+	});
+
+	it('does not keep a failure', async () => {
+		let runs = 0;
+		const check = shareResult(() => {
+			runs++;
+			return runs === 1 ? Promise.reject(new Error('down')) : Promise.resolve('up');
+		}, 2000);
+		await expect(check()).rejects.toThrow('down');
+		expect(await check()).toBe('up');
 	});
 });

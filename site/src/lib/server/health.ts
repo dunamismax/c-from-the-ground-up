@@ -42,3 +42,31 @@ export async function checkHealth(
 		clearTimeout(timer);
 	}
 }
+
+/**
+ * Wrap `check` so it runs at most once per `ttlMs`: callers while it runs
+ * share that run, and callers within `ttlMs` after it finished get its
+ * result. A rejected run is not kept. /healthz uses this so that requests
+ * from anyone cannot make the database run a query for each of them.
+ */
+export function shareResult<T>(
+	check: () => Promise<T>,
+	ttlMs: number,
+	now: () => number = Date.now
+): () => Promise<T> {
+	let running: Promise<T> | undefined;
+	let last: { value: T; at: number } | undefined;
+	return () => {
+		if (running) return running;
+		if (last && now() - last.at < ttlMs) return Promise.resolve(last.value);
+		running = check()
+			.then((value) => {
+				last = { value, at: now() };
+				return value;
+			})
+			.finally(() => {
+				running = undefined;
+			});
+		return running;
+	};
+}

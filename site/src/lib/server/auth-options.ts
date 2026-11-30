@@ -59,7 +59,12 @@ export function authOptions(config: AccountsConfig, db: Database) {
 		socialProviders: {
 			github: {
 				clientId: config.githubClientId,
-				clientSecret: config.githubClientSecret
+				clientSecret: config.githubClientSecret,
+				// Do not store the GitHub avatar URL: the site never shows it, and
+				// /privacy says we keep the name and email address. Better Auth
+				// spreads this over the profile it built, so `image` ends up
+				// undefined and the column NULL.
+				mapProfileToUser: () => ({ image: undefined })
 			}
 		},
 		session: {

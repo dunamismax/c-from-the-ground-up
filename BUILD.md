@@ -16,12 +16,12 @@ work.
 
 | | |
 | --- | --- |
-| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
-| **Next step** | [R2](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) (site server hardening), then R3-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
+| **Status** | Complete at v2.0.0 (see the 2026-11-22 entry in the Decision log), with Phase R (review follow-up) open: R1 is done and applied on the server (R1.7 waits for a decision), R2 is done in code (not deployed), R3-R7 are not started. Phase W's milestones W1-W7 are done; W9 is installed but switched off. |
+| **Next step** | [R3](#r3-site-interface-corrections) (site interface corrections), then R4-R7 in order. Each fix starts with a check that fails without it, then `make sync && make verify`, commit to `main`. |
 | **In progress** | Nothing. |
-| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). Do R1 and R2 first. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
-| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Every later commit changes only docs or the Umami unit, none of which the site's build reads, so the live site matches v2.0.0. Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
-| **`main`** | v2.0.0 plus docs and R1 (deploy scripts, a shellcheck step in CI): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
+| **Optional maintainer steps** | None of these blocks anything; the site works fully without them. (1) Accounts: the GitHub OAuth app and `accounts.env` (W0); the steps are under "Accounts" in [`site/deploy/README.md`](site/deploy/README.md). R1 and R2 are done; R2 reaches the server with the next deploy, and R1.7 (step 6 below) is still open. (2) A manual screen-reader pass (W7). (3) Analytics: add the website in Umami over the SSH tunnel (runbook, "Analytics", steps 2-4), then commit `UMAMI_WEBSITE_ID` and deploy. (4) The steps under [Needs the maintainer](#needs-the-maintainer) in Phase R; the one that gates accounts is step 6 (the privacy page against the off-site backup's retention, R1.7). |
+| **Live** | https://cfromthegroundup.com serves `4112094`, deployed 2026-11-21 at 15:56 UTC: Node 26.13.1, pnpm-built, `pg` driver. Up to R1 every later commit changed only docs, the deploy scripts or the Umami unit, none of which the site's build reads; R2 changes the site's server code and waits for the next deploy (the maintainer's call). Umami v3.4.1 runs on the same host (127.0.0.1:4321, Node 26.13.1) with analytics off on the site; its admin password is the generated one in `/etc/web-apps/umami/admin-password` since 2026-11-30. The backup script and unit on the host are `8b6bec3`'s (root-only archives, 28-day retention). Accounts are off. |
+| **`main`** | v2.0.0 plus docs, R1 (deploy scripts, a shellcheck step in CI) and R2 (site server hardening, not deployed): `make verify` on the Mac and CI's `verify` workflow (pnpm, Node 26) both green. |
 | **Last updated** | 2026-11-30 |
 
 ### After 2.0
@@ -44,7 +44,7 @@ as a record; it is not planned.
 | Milestone | Status |
 | --- | --- |
 | [R1. Production secrets and data retention](#r1-production-secrets-and-data-retention-sitedeploy) | Done and applied on the server; R1.7 needs a decision |
-| [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Not started |
+| [R2. Site server hardening](#r2-site-server-hardening-sitesrc-mostly-the-accounts-paths) | Done in code; not deployed |
 | [R3. Site interface corrections](#r3-site-interface-corrections) | Not started |
 | [R4. Lesson corrections](#r4-lesson-corrections) | Not started |
 | [R5. Checks and CI](#r5-checks-and-ci) | Not started |
@@ -292,10 +292,12 @@ were read; three items changed because of them (R1.1, R1.5 and the new R1.7).
 
 #### R2. Site server hardening (`site/src`, mostly the accounts paths)
 
-**Status:** not started. Accounts are off in production, so none of this is
-exploitable today; all of it must be done before they are switched on.
+**Status:** done 2026-11-30, in code; not deployed (the live site is
+`4112094`, and accounts are off there, so none of it was exploitable). The
+next deploy carries it. Each fix started with a check that failed against
+the old code; how each was shown is under the item.
 
-- [ ] **R2.1 `/api/progress` accepts lesson slugs that do not exist.** Read:
+- [x] **R2.1 `/api/progress` accepts lesson slugs that do not exist.** Read:
       `progress-schema.ts:7` checks only the shape `NN-name`, and `applyOps`
       (`progress.ts`) inserts whatever passes, so a signed-in client can
       fill `app.lesson_progress` with made-up rows (50 per request, 120
@@ -305,7 +307,16 @@ exploitable today; all of it must be done before they are switched on.
       and keep the validator server-only. Check: a spec that `99-nope` is
       rejected with 400 for `POST` and `PUT`, and an e2e that a real slug
       still works.
-- [ ] **R2.2 Rate limiter gaps.** Read, in `rate-limit.ts` and
+      Done 2026-11-30: `lesson-slugs.ts` inlines `src/SUMMARY.md` at build
+      time (Vite `?raw`; it lands in the progress endpoint's server chunk
+      only) and parses it with the content loader's `parseSummary`; the
+      schema accepts only those slugs. `progress-schema.spec.ts` checks the
+      list against `src/chapters/` and that `99-nope` gets 400 through
+      `readBody` for every op type and for both `completed` and
+      `lastViewed` in a `PUT`; its two refusal cases failed against the old
+      schema. The account e2e test now posts and puts `99-nope` (400) and
+      still completes `01-hello-world` (200).
+- [x] **R2.2 Rate limiter gaps.** Read, in `rate-limit.ts` and
       `hooks.server.ts`: (a) `take()` re-sets an expired key without
       deleting it first (lines 19-23), so the key keeps its old place in
       the `Map` and `#prune`'s "oldest first" loop can evict a window that
@@ -318,7 +329,19 @@ exploitable today; all of it must be done before they are switched on.
       runs four queries per call for a signed-in learner. Cache the health
       result for a second or two (the cutover's exact-body check must still
       pass) and give reads under `/api/` a limit of their own.
-- [ ] **R2.3 A partial `accounts.env` does not stop the server at startup.**
+      Done 2026-11-30. (a) `take()` deletes an expired key before setting
+      it; the new spec (a renewed window survives when the full limiter
+      drops its oldest) failed with only that line removed. (b)
+      `clientKey()` counts IPv4 addresses one by one, IPv6 by /64 (Better
+      Auth's default too, `ipv6Subnet`), and `::ffff:a.b.c.d` as the IPv4
+      address; specs cover compressed, uppercase, zone-id and hex-mapped
+      forms. (c) `/healthz` shares one `select 1` per two seconds
+      (`shareResult` in `health.ts`, specs for sharing a run in progress,
+      expiry and not keeping a failure); the body is unchanged and the
+      deploy's `get()` retries for 45 s, so its checks still pass. Reads
+      under `/api/` get 300 a minute per client, writes keep 120. The whole
+      e2e suite (74 tests, all from one address) stays under both.
+- [x] **R2.3 A partial `accounts.env` does not stop the server at startup.**
       Read: `getAuth()` (`auth.ts:27-30`) calls `resolveAccounts` on the
       first `/api/` request, so with one variable missing the server starts,
       `/healthz` answers 200 and every `/api/` request is a 500. The comment
@@ -329,7 +352,14 @@ exploitable today; all of it must be done before they are switched on.
       (an `init` hook or module scope, guarded by `!building`) so the
       process exits with the message; check it with a test that starts the
       built server with three of the four variables.
-- [ ] **R2.4 The account export leaves out stored columns.** Read: the
+      Done 2026-11-30: `hooks.server.ts` exports an `init` hook that creates
+      the auth instance (`!building`); adapter-node awaits it before it
+      listens. `startup.e2e.ts` starts `node build` with each three-of-four
+      set (exits non-zero with `resolveAccounts`' message, never listens)
+      and with all four (listens). With the hook's one line removed the
+      three-of-four test failed. The docs already said "at startup"; they are
+      now true, and AGENTS.md names the hook and the test.
+- [x] **R2.4 The account export leaves out stored columns.** Read: the
       `user` table has `image` and `email_verified` (`schema.ts:25-26`);
       `api/account/export/+server.ts:15-21` selects neither, and `/privacy`
       says the download is everything stored. Default: stop storing the
@@ -338,7 +368,21 @@ exploitable today; all of it must be done before they are switched on.
       `emailVerified`. Otherwise export both and name the avatar on
       `/privacy`. Check: a spec that fails when a non-secret column of
       `user`, `account` or `session` is missing from the export.
-- [ ] **R2.5 Synced-progress edge cases** in
+      Done 2026-11-30 with the default. The GitHub provider's
+      `mapProfileToUser` returns `{ image: undefined }` (Better Auth 1.7's
+      type allows `string | undefined`, not `null`; the provider spreads it
+      over `image: avatar_url`, so the column stays NULL). The export now
+      takes each table's columns from the schema minus named secrets
+      (`account-export.ts`: the session token, the three OAuth tokens and
+      the unused password column), so `emailVerified`, `image`, the
+      accounts' token expiry dates and the row ids are in it.
+      `account-export.spec.ts` compares the exported columns with every
+      column of `user`, `account` and `session` minus a list of secrets it
+      keeps itself, so a new column fails it until someone decides. The
+      account e2e test checks the download has `emailVerified: true` and
+      `image: null`. `/privacy` needed no change: it never listed the
+      avatar.
+- [x] **R2.5 Synced-progress edge cases** in
       `src/lib/progress/account-backend.ts`. Read, not reproduced: write
       the failing spec for each in `account-backend.spec.ts` first, and
       drop any that cannot be made to fail. (a) `write()` diffs against
@@ -351,6 +395,18 @@ exploitable today; all of it must be done before they are switched on.
       lets the `ready` handler (lines 187-199) write the old learner's
       snapshot back into localStorage after `clearLocalProgress`: give the
       backend a way to be cancelled.
+      Done 2026-11-30; all three failed first in `account-backend.spec.ts`,
+      for the reason given. (a) The backend keeps the last snapshot in
+      memory (updated by its own writes, the account's answers and other
+      tabs' storage events) and diffs against that. (b) Operations go
+      through an outbox, one request at a time and at most 50 per request
+      (the server's limit); the spec holds the first request and checks
+      the second waits. (c) `ProgressBackend` has an optional `close()`,
+      which the progress store calls on the old backend when it connects a
+      new one (sign-out, account deletion); a closed backend writes nothing
+      to storage or the network. A new e2e test holds the first `PUT`, signs
+      out, then answers it with progress: against the old code that
+      progress landed in localStorage; now it does not.
 - **Done when:** the unit and e2e suites cover each case above with accounts
   on, and the docs describe the startup behaviour the code has.
 
@@ -1374,6 +1430,26 @@ pick them up.
 
 ## Decision log
 
+- **2026-11-30: choices made while doing R2.**
+  - **The server learns the lesson list from `src/SUMMARY.md` at build
+    time** through a Vite `?raw` import, parsed by the same `parseSummary`
+    the content loader uses: no generated file to keep in step, and only
+    the table of contents (not lesson content) goes into the server bundle.
+  - **An unknown slug in a merged snapshot (`PUT`) is refused, not
+    dropped.** The browser only records slugs of pages it showed, and
+    lesson files keep their names (D2), so only a hand-edited localStorage
+    can hold one. Such a learner's first sync fails and stays pending,
+    which is safe.
+  - **Read limit: 300 requests a minute per client** under `/api/`, writes
+    stay at 120. A page load reads `/api/account` once; the account page
+    adds `/api/progress`.
+  - **IPv6 clients are counted by /64**, as Better Auth does by default.
+    Better Auth's helper is not exported from `better-auth`, so
+    `clientKey()` is our own (a few lines on `node:net`).
+  - **`/healthz` shares its result for 2 s** and does not keep a failure
+    beyond the run that produced it, so recovery shows at once.
+  - **The GitHub avatar is not stored** (R2.4's default). Existing rows
+    would keep theirs, but there are none: accounts have never been on.
 - **2026-11-30: choices made while doing R1.**
   - **Backups are kept 28 days, not 30.** The nightly job deletes with
     `find -mtime +27`, which matches a file once it is 28 whole days old.
@@ -1527,6 +1603,17 @@ pick them up.
 Newest first. One short entry per piece of work: what changed, why, and how it
 was checked. The full detail belongs in the commit body.
 
+- **2026-11-30:** R2, site server hardening, done in code (details and the
+  failing-first evidence under each item). `/api/progress` accepts only
+  the course's lessons; the rate limiter keeps renewed windows, counts
+  IPv6 by /64 and limits reads too; `/healthz` asks the database at most
+  every 2 s; a partial accounts configuration stops the server at startup;
+  the data download has every stored column except secrets, and the
+  GitHub avatar is no longer stored; synced progress survives blocked
+  localStorage, sends one request at a time and stops writing when the
+  learner signs out mid-sync. 19 new unit tests and 3 new e2e tests; the
+  whole e2e suite (75 tests, accounts on) and `make verify GCC=gcc-16`
+  pass. Not deployed.
 - **2026-11-30:** R1 applied on `ubuntu-vm` at the maintainer's request, at
   `8b6bec3` (CI green). Checked first, without printing a secret: both
   scripts parse the stored passwords and would rewrite the three env files

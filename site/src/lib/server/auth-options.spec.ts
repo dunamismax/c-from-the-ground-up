@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAccounts } from './auth-options.js';
+import { authOptions, resolveAccounts } from './auth-options.js';
+import type { Database } from './db/index.js';
 
 describe('resolveAccounts', () => {
 	const all = {
@@ -26,5 +27,26 @@ describe('resolveAccounts', () => {
 		expect(() => resolveAccounts({ ...all, GITHUB_CLIENT_SECRET: undefined })).toThrow(
 			/all of BETTER_AUTH_SECRET/
 		);
+	});
+});
+
+describe('authOptions', () => {
+	it('does not keep the GitHub avatar', () => {
+		const options = authOptions(
+			{
+				secret: 'x'.repeat(32),
+				url: 'https://cfromthegroundup.com',
+				githubClientId: 'id',
+				githubClientSecret: 'secret'
+			},
+			{} as Database
+		);
+		// The GitHub provider builds the user as { ..., image: avatar_url,
+		// ...mapProfileToUser(profile) }.
+		const mapped = options.socialProviders.github.mapProfileToUser();
+		expect(Object.hasOwn(mapped, 'image')).toBe(true);
+		const fromGithub: { image?: string } = { image: 'https://avatars.githubusercontent.com/u/1' };
+		const built = { ...fromGithub, ...mapped };
+		expect(built.image).toBeUndefined();
 	});
 });

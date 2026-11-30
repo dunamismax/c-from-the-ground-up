@@ -22,6 +22,8 @@ class ProgressStore {
 
 	connect(backend: ProgressBackend): () => void {
 		this.#unsubscribe?.();
+		// The old backend may still be syncing (an account that is signing out).
+		this.#backend?.close?.();
 		this.#backend = backend;
 		this.#snapshot = backend.read();
 		this.#unsubscribe = backend.subscribe?.((snapshot) => (this.#snapshot = snapshot));

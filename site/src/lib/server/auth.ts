@@ -22,7 +22,9 @@ let instance: Auth | null | undefined;
 /**
  * The Better Auth instance, or null when accounts are not configured (then
  * the site behaves as in milestone W4: progress stays in the browser).
- * Created on first use, like the database client.
+ * The server creates it when it starts (the `init` hook in hooks.server.ts),
+ * so a partial configuration stops the server there. Creating it opens no
+ * database connection: the pool is lazy.
  */
 export function getAuth(): Auth | null {
 	if (instance === undefined) instance = createAuth();
